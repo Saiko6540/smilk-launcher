@@ -144,6 +144,28 @@
     .log-area::-webkit-scrollbar-track { background: transparent; }
     .log-area::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.06); border-radius: 10px; }
     .log-area::-webkit-scrollbar-thumb:hover { background: rgba(0, 176, 255, 0.3); }
+    body.winter { background: #091d27; color: #e0f4ef; }
+    .winter .title-bar { background: #09252c; border-color: #ffd88736; }
+    .winter .title-bar-text { color: #fff3d6; }
+    .winter .title-bar-text::after { content: "✦  New Year"; color: #ffcf70; letter-spacing: 1px; }
+    .winter .toolbar { background: linear-gradient(100deg,#10413f,#0c343a); border-color: #9ed9cf35; position: relative; }
+    .winter .toolbar::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 -3px;
+      height: 6px;
+      background: radial-gradient(circle at 8px, #ff8880 2px, transparent 3px),
+                  radial-gradient(circle at 32px, #ffe19c 2px, transparent 3px),
+                  radial-gradient(circle at 56px, #77dfbd 2px, transparent 3px);
+      background-size: 72px 6px;
+      filter: drop-shadow(0 0 3px #ffc6747a);
+      pointer-events: none;
+    }
+    .winter .log-area { background: linear-gradient(#1030436b, transparent 90px); }
+    .winter .log-count, .winter .log-line .timestamp { color: #9cbdbf; }
+    .winter .log-line.system, .winter .info-badge { color: #8ee4d6; }
+    .winter .log-line.error, .winter .error-badge { color: #ff8f98; }
+    .winter .filter-badge.active { border-color: #ffe09b; color: #ffe09b; background: #ffd48117; }
   </style>
 </head>
 <body>
@@ -173,6 +195,7 @@
 
   <script>
     const logArea = document.getElementById('log-area');
+    window.consoleApi.onWinter(enabled => document.body.classList.toggle('winter', enabled));
     const logCount = document.getElementById('log-count');
     let totalLogs = 0;
     let activeFilter = 'all';

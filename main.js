@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, screen, systemPreferences } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { checkAndInstallUpdate, resolveGitHubBranchModpack } = require('./updater');
@@ -6,10 +6,12 @@ const { launchMinecraft, repairProfile } = require('./launcher');
 const { getPackBuiltinModsInfo, checkModpackIntegrity } = require('./mod-helper');
 const { autoUpdater } = require('electron-updater');
 const DiscordRPC = require('discord-rpc');
+const { resolveSeason } = require('./season');
+const { shouldPlayIntro, readLastShown, markShown, startIntro } = require('./santa-intro');
 
 // --- Discord RPC Setup ---
 const clientId = '1525456449440845904'; // User provided Client ID
-let rpc;
+let rpc, lastActivity, activitySeason;
 const startTimestamp = new Date();
 
 function initDiscordRPC() {
@@ -26,31 +28,29 @@ function initDiscordRPC() {
   rpc.login({ clientId }).catch(e => console.error('Discord RPC failed:', e.message));
 }
 
-function isHalloweenSeason() {
-  const now = new Date();
-  const month = now.getMonth(); // 9 is October, 10 is November
-  const day = now.getDate();
-  return (month === 9 && day >= 15) || (month === 10 && day <= 5);
-}
-
-function isHalloweenModeEnabled() {
+function currentSeason() {
   try {
-    if (fs.existsSync(settingsPath)) {
-      const data = fs.readFileSync(settingsPath, 'utf8');
-      const s = JSON.parse(data);
-      if (typeof s.halloweenTheme === 'boolean') return s.halloweenTheme;
-    }
-  } catch (e) {}
-  return isHalloweenSeason();
+    return resolveSeason(JSON.parse(fs.readFileSync(settingsPath, 'utf8')).launcherTheme);
+  } catch {
+    return resolveSeason();
+  }
 }
 
-function setDiscordActivity(data) {
+function syncSeason(theme) {
+  if (consoleWindow && !consoleWindow.isDestroyed()) {
+    consoleWindow.webContents.send('console-winter', theme === 'new-year');
+  }
+  if (lastActivity && activitySeason !== theme) setDiscordActivity(lastActivity, theme);
+}
+
+function setDiscordActivity(data, season = currentSeason()) {
   if (!rpc) return;
   try {
+    lastActivity = data;
+    activitySeason = season;
     let details = data.details;
-    if (isHalloweenModeEnabled() && details && !details.startsWith('🎃')) {
-      details = `🎃 ${details}`;
-    }
+    const badge = season === 'new-year' ? '🎄' : season === 'halloween' ? '🎃' : '';
+    if (badge && details && !details.startsWith(badge)) details = badge + ' ' + details;
     rpc.setActivity({
       details,
       state: data.state,
@@ -78,60 +78,13 @@ const defaultSettings = {
   selectedPack: 'pluto',
   mockMode: false, // Disabled by default for normal production play
   forceDiscreteGpu: true, // Forces discrete/dedicated GPU on Linux (PRIME) & Windows (DirectX UserGpuPreferences)
-  halloweenTheme: null, // null = auto-detect by calendar (Oct 15 - Nov 5), true/false = manual override
+  launcherTheme: 'auto',
+  snowfall: true,
   addons: {}
 };
 
 // Default modpacks configuration
 const modpacks = {
-  stranded_at_sea: {
-    name: 'Create: Stranded at sea',
-    mcVersion: '1.20.1',
-    loader: 'fabric-0.15.11',
-    configUrl: 'https://github.com/ddidif/submarinemilkkk/tree/sea',
-    mockConfig: {
-      version: '1.2.0',
-      minecraft: '1.20.1',
-      loader: 'fabric-0.15.11',
-      mrpack_url: 'mock://stranded_at_sea/pack.mrpack'
-    }
-  },
-  create_new_world: {
-    name: 'Create: New World',
-    mcVersion: '1.21.1',
-    loader: 'neoforge-21.1.248',
-    configUrl: 'https://github.com/ddidif/submarinemilkkk/tree/createnewworld',
-    mockConfig: {
-      version: '1.0.0',
-      minecraft: '1.21.1',
-      loader: 'neoforge-21.1.248',
-      mrpack_url: 'mock://create_new_world/pack.mrpack'
-    }
-  },
-  cobblemon: {
-    name: 'Cobblemon',
-    mcVersion: '1.20.1',
-    loader: 'fabric-0.15.11',
-    configUrl: 'https://github.com/ddidif/submarinemilkkk/tree/cobblemon',
-    mockConfig: {
-      version: '2.1.0',
-      minecraft: '1.20.1',
-      loader: 'fabric-0.15.11',
-      mrpack_url: 'mock://cobblemon/pack.mrpack'
-    }
-  },
-  horizon: {
-    name: 'Horizon (Rust MC)',
-    mcVersion: '26.3',
-    loader: 'Rust (Native)',
-    type: 'rust',
-    configUrl: 'https://github.com/horizon-rust/horizon',
-    mockConfig: {
-      version: '0.2.97',
-      minecraft: '26.3',
-      loader: 'Rust (Native)'
-    }
-  },
   pluto: {
     name: 'Pluto',
     mcVersion: '1.21.1',
@@ -146,8 +99,62 @@ const modpacks = {
   }
 };
 
+// On Windows, even two animation frames can finish while Chromium is still
+// presenting the empty surface. Sample just the title bar / sidebar boundary.
+async function waitForLauncherPaint(win) {
+  const strip = { x: 16, y: 0, width: 1, height: 64 };
+  const deadline = performance.now() + 3000;
+  while (!win.isDestroyed() && performance.now() < deadline) {
+    const image = await win.webContents.capturePage(strip, { stayHidden: true });
+    const pixels = image.toBitmap();
+    // Any theme has a non-uniform strip. A blank surface has just one BGRA value.
+    if (pixels.some((channel, i) => channel !== pixels[i % 4])) return;
+    await new Promise(resolve => setTimeout(resolve, 16));
+  }
+}
+
+function revealLauncher(win, fade) {
+  if (!fade) return win.show();
+  win.setOpacity(0);
+  win.show();
+  const start = performance.now();
+  const timer = setInterval(() => {
+    if (win.isDestroyed()) return clearInterval(timer);
+    const progress = Math.min(1, (performance.now() - start) / 350);
+    win.setOpacity(1 - (1 - progress) ** 2);
+    if (progress === 1) clearInterval(timer);
+  }, 16);
+}
+
+// Santa brings the launcher once a day during the New Year season.
+// Run with --santa to see it again on the same day.
+function prepareIntro(win) {
+  try {
+    const shownFile = path.join(userDataPath, 'intro.json');
+    const play = shouldPlayIntro({
+      season: currentSeason(),
+      lastShown: readLastShown(shownFile),
+      platform: process.platform,
+      reducedMotion: systemPreferences.getAnimationSettings().prefersReducedMotion,
+      force: process.argv.includes('--santa')
+    });
+    if (!play) return null;
+    return startIntro({
+      BrowserWindow,
+      screen,
+      launcher: win,
+      onOpen: () => markShown(shownFile),
+      log: message => log('warn', message)
+    });
+  } catch (error) {
+    log('warn', 'Intro unavailable: ' + error.message);
+    return null;
+  }
+}
+
 function createWindow() {
-  mainWindow = new BrowserWindow({
+  const win = new BrowserWindow({
+    show: false,
     width: 1050,
     height: 700,
     minWidth: 900,
@@ -162,11 +169,35 @@ function createWindow() {
       nodeIntegration: false
     }
   });
+  mainWindow = win;
+  const intro = prepareIntro(win);
 
+  // A native ready-to-show event can precede the settings IPC and the first scene.
+  const startupFailed = (error) => {
+    if (win.isDestroyed() || win.isVisible()) return;
+    log('error', 'Launcher startup failed: ' + error.message);
+    dialog.showErrorBox('smilk', 'Unable to open the launcher. ' + error.message);
+    win.destroy();
+  };
+  const watchdog = setTimeout(() => startupFailed(new Error('The interface did not respond.')), 30000);
+  win.webContents.ipc.once('launcher-ready', async (_event, fade) => {
+    if (process.platform === 'win32') {
+      try {
+        await waitForLauncherPaint(win);
+      } catch (error) {
+        if (!win.isDestroyed()) log('warn', 'Could not verify the first frame: ' + error.message);
+      }
+    }
+    if (win.isDestroyed()) return;
+    clearTimeout(watchdog);
+    if (intro && await intro.deliver()) return;
+    if (!win.isDestroyed()) revealLauncher(win, fade);
+  });
+  win.loadFile(path.join(__dirname, 'index.html')).catch(startupFailed);
 
-  mainWindow.loadFile(path.join(__dirname, 'index.html'));
-
-  mainWindow.on('closed', () => {
+  win.on('closed', () => {
+    clearTimeout(watchdog);
+    intro?.close();
     mainWindow = null;
     // Close console window when main window closes
     if (consoleWindow && !consoleWindow.isDestroyed()) {
@@ -210,6 +241,7 @@ function createConsoleWindow() {
 
   // Send buffered logs
   consoleWindow.webContents.on('did-finish-load', () => {
+    syncSeason(currentSeason());
     logBuffer.forEach(entry => {
       if (consoleWindow && !consoleWindow.isDestroyed()) {
         consoleWindow.webContents.send('console-log', entry);
@@ -251,6 +283,18 @@ function log(level, message) {
 }
 
 app.whenReady().then(() => {
+  // Run in the main process so background tabs and a sleeping PC do not miss a change.
+  let previousDate = new Date().toDateString();
+  const refreshCalendar = () => {
+    const date = new Date().toDateString();
+    if (date === previousDate) return;
+    previousDate = date;
+    mainWindow?.webContents.send('calendar-changed');
+    syncSeason(currentSeason());
+  };
+  setInterval(refreshCalendar, 30000).unref();
+  require('electron').powerMonitor.on('resume', refreshCalendar);
+
   // Clear HTTP/Image cache to prevent memory leaks over time
   const { session } = require('electron');
   session.defaultSession.clearCache().then(() => {
@@ -326,16 +370,13 @@ ipcMain.handle('load-settings', () => {
       const loaded = JSON.parse(data);
       // Merge with defaults to ensure all keys exist
       loadedSettings = { ...defaultSettings, ...loaded };
-      if (!modpacks[loadedSettings.selectedPack]) {
-        loadedSettings.selectedPack = null;
-      }
     } catch (e) {
       console.error('Error loading settings, returning defaults:', e);
     }
   }
 
-  if (loadedSettings.selectedPack && !modpacks[loadedSettings.selectedPack]) {
-    loadedSettings.selectedPack = null;
+  if (!Object.hasOwn(modpacks, loadedSettings.selectedPack)) {
+    loadedSettings.selectedPack = defaultSettings.selectedPack;
   }
 
   return { settings: loadedSettings, systemMemoryGb: totalMemGb };
@@ -345,6 +386,7 @@ ipcMain.handle('load-settings', () => {
 ipcMain.handle('save-settings', (event, settings) => {
   try {
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2), 'utf8');
+    syncSeason(resolveSeason(settings.launcherTheme));
     return { success: true };
   } catch (e) {
     console.error('Error saving settings:', e);
@@ -358,6 +400,7 @@ ipcMain.handle('reset-settings', () => {
     if (fs.existsSync(settingsPath)) {
       fs.unlinkSync(settingsPath);
     }
+    syncSeason(resolveSeason(defaultSettings.launcherTheme));
     const os = require('os');
     const totalMemGb = Math.floor(os.totalmem() / (1024 * 1024 * 1024));
     return { success: true, settings: defaultSettings, systemMemoryGb: totalMemGb };
@@ -807,17 +850,17 @@ ipcMain.handle('check-updates', async (event, packKey) => {
   if (fs.existsSync(localVersionFile)) {
     try {
       localConfig = JSON.parse(fs.readFileSync(localVersionFile, 'utf8'));
-      localVersion = localConfig.version;
-      packVersion = localConfig.packVersion;
-      commitMessage = localConfig.commitMessage;
-      mcVersion = localConfig.minecraft;
+      localVersion = localConfig?.version || 'none';
+      packVersion = localConfig?.packVersion;
+      commitMessage = localConfig?.commitMessage;
+      mcVersion = localConfig?.minecraft;
     } catch (e) { }
   }
 
   // Check mods integrity
   let modsMissing = false;
   let missingModsCount = 0;
-  if (localConfig && packKey !== 'horizon' && pack.type !== 'rust') {
+  if (localConfig) {
     const integrity = checkModpackIntegrity(instanceDir);
     if (!integrity.intact && integrity.reason !== 'not_installed') {
       modsMissing = true;
@@ -958,14 +1001,6 @@ ipcMain.handle('start-launch', async (event, packKey, overrideNickname) => {
     }
     const localConfig = JSON.parse(fs.readFileSync(localVersionFile, 'utf8'));
 
-    // Rust native launch path
-    if (pack.type === 'rust' || packKey === 'horizon') {
-      sendProgress({ status: 'launching', message: 'Launching Horizon (Rust Native)...' });
-      const { launchHorizon } = require('./launcher');
-      await launchHorizon(instanceDir, settings.nickname, sendProgress, settings.forceDiscreteGpu !== false);
-      return { success: true };
-    }
-
     // Pre-flight check: verify mods directory and managed files before launching
     const integrity = checkModpackIntegrity(instanceDir);
     if (!integrity.intact && integrity.reason !== 'not_installed') {
@@ -1005,9 +1040,7 @@ ipcMain.handle('start-launch', async (event, packKey, overrideNickname) => {
 
 // Check Installed Mods IPC
 ipcMain.handle('check-installed-mods', async (event, packKey) => {
-  if (packKey === 'horizon') {
-    return { hasBuiltinShaders: false, installedMods: [] };
-  }
+  if (!Object.hasOwn(modpacks, packKey)) throw new Error('Unknown modpack');
   try {
     const instanceDir = path.join(userDataPath, 'game_data', 'instances', packKey);
     return getPackBuiltinModsInfo(instanceDir);

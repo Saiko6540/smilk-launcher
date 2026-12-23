@@ -1,36 +1,8 @@
 // Modpacks Details Mapping
 const packDetails = {
-  stranded_at_sea: {
-    title: 'Create: Stranded at sea',
-    description: 'An epic oceanic survival adventure built around the Create mod. Automate massive machinery and systems in the middle of a vast waterworld.',
-    mcVersion: '1.20.1',
-    loader: 'Fabric-0.15.11',
-    serverIp: '185.206.149.27:25601'
-  },
-  create_new_world: {
-    title: 'Create: New World',
-    description: 'Explore a boundless new world of engineering and automation powered by the Create mod. Construct massive automated factories, ingenious contraptions, and conquer new horizons.',
-    mcVersion: '1.21.1',
-    loader: 'NeoForge-21.1.248',
-    serverIp: '185.206.149.27:25601'
-  },
-  cobblemon: {
-    title: 'Cobblemon',
-    description: 'Catch them all in Minecraft! A fully integrated Pokemon experience, with high quality animations, custom battles, and modern style.',
-    mcVersion: '1.20.1',
-    loader: 'Fabric-0.15.11',
-    serverIp: '185.206.149.27:25601'
-  },
-  horizon: {
-    title: 'Horizon (Rust MC)',
-    description: 'A ground-up clean-room rewrite of Minecraft in Rust. Blazing native Vulkan performance, zero JVM overhead, and modern memory safety.',
-    mcVersion: '26.3',
-    loader: 'Rust (Native)',
-    serverIp: '127.0.0.1:25565'
-  },
   pluto: {
     title: 'Pluto',
-    description: 'A Vanilla+ adventure powered by Create engineering, ultra-realistic world generation, and deep space elements. Construct automated factories, forge contraptions, and explore celestial frontiers.',
+    description: 'Build automated factories with Create, explore new terrain and take your next adventure into space.',
     mcVersion: '1.21.1',
     loader: 'NeoForge-21.1.257',
     serverIp: '185.206.149.27:25601'
@@ -75,7 +47,8 @@ const browseJavaBtn = document.getElementById('browse-java-btn');
 const settingsArgs = document.getElementById('settings-args');
 const settingsMock = document.getElementById('settings-mock');
 const settingsGpu = document.getElementById('settings-gpu');
-const settingsHalloween = document.getElementById('settings-halloween');
+const settingsTheme = document.getElementById('settings-theme');
+const settingsSnow = document.getElementById('settings-snow');
 const settingsSaveBtn = document.getElementById('settings-save');
 const settingsResetBtn = document.getElementById('settings-reset-btn');
 const settingsClearBtn = document.getElementById('settings-clear-btn');
@@ -1833,28 +1806,15 @@ function drawHalloweenScene() {
   ctx.drawImage(sp, Math.round(sx + sway - sp.width / 2), Math.round(sy));
 }
 
-function isHalloweenSeason() {
+function applyAppearance() {
   const now = new Date();
-  const month = now.getMonth(); // 9 = October, 10 = November
-  const day = now.getDate();
-  return (month === 9 && day >= 15) || (month === 10 && day <= 5);
-}
-
-// `halloweenTheme` is a manual override; null/undefined follows the calendar
-function isHalloweenActive(themeSetting) {
-  return typeof themeSetting === 'boolean' ? themeSetting : isHalloweenSeason();
-}
-
-// Only persist an override when it disagrees with the calendar, so the theme
-// still switches itself off after the season for people who left it on.
-function halloweenSettingFor(checked) {
-  return checked === isHalloweenSeason() ? null : checked;
-}
-
-function setHalloweenMode(enabled) {
-  halloweenModeActive = !!enabled;
+  const theme = resolveSeason(settingsTheme.value, now);
+  const newYear = now.getFullYear() + (now.getMonth() === 11 ? 1 : 0);
+  document.getElementById('new-year-title').textContent = theme === 'new-year' ? 'New Year ' + newYear : 'Upcoming packs';
+  halloweenModeActive = theme === 'halloween';
   document.body.classList.toggle('halloween-mode', halloweenModeActive);
   if (halloweenModeActive && !hw.geo) initHalloweenScene();
+  winterDecor.configure(theme === 'new-year', settingsSnow.checked);
 }
 
 // Generate Particles
@@ -1924,7 +1884,10 @@ function animate() {
   requestAnimationFrame(animate);
   
   // Pause rendering to save CPU/GPU when the game is running or window is minimized/hidden
-  if (launcherState === 'playing' || document.hidden) return;
+  if (launcherState === 'playing' || document.hidden) {
+    winterDecor.stopFlyby();
+    return;
+  }
 
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
@@ -1940,6 +1903,7 @@ function animate() {
   } else if (activeTheme === 'theme-pluto') {
     drawPlutoScene();
   }
+  winterDecor.draw(ctx, canvas.width, canvas.height);
 }
 
 // ============ STRANDED AT SEA — FULL OCEAN SCENE ============
@@ -2589,24 +2553,20 @@ function drawPlutoScene() {
 
 // Change Modpack Theme & View
 function switchModpack(packKey) {
-  if (launcherState !== 'ready') return; // block switching while installing/running
-  if (!packDetails[packKey]) packKey = 'stranded_at_sea';
+  if (launcherState !== 'ready' && launcherState !== 'error') return;
+  if (!Object.hasOwn(packDetails, packKey)) packKey = 'pluto';
   if (activePack === packKey && document.body.classList.contains(activeTheme)) return; // Already active
   
   activePack = packKey;
   const oldTheme = activeTheme;
   
-  if (packKey === 'stranded_at_sea') activeTheme = 'theme-stranded';
-  else if (packKey === 'cobblemon') activeTheme = 'theme-cobblemon';
-  else if (packKey === 'create_new_world') activeTheme = 'theme-new-world';
-  else if (packKey === 'pluto') activeTheme = 'theme-pluto';
-  else if (packKey === 'horizon') activeTheme = 'theme-horizon';
+  activeTheme = 'theme-' + packKey;
   
   // Re-initialize particles on theme change (clears old ones and respawns them)
   initParticles();
   
   // CSS Transition
-  document.body.classList.remove(oldTheme);
+  document.body.classList.remove(oldTheme || 'theme-pluto');
   document.body.classList.add(activeTheme);
 
   // Update DOM details
@@ -2624,12 +2584,8 @@ function switchModpack(packKey) {
   const installedVerPill = document.getElementById('stat-pill-installed-version');
   const serverPill = document.getElementById('stat-pill-server');
   if (installedVerPill) installedVerPill.style.display = '';
-  if (serverPill) serverPill.style.display = '';
-
-  const packTestBadge = document.getElementById('pack-test-badge');
-  if (packTestBadge) {
-    packTestBadge.style.display = packKey === 'horizon' ? 'inline-block' : 'none';
-  }
+  if (serverPill) serverPill.style.display = details.serverIp ? '' : 'none';
+  statLocalVerEl.textContent = 'Checking...';
 
   // Save selected modpack preference automatically
   if (configSettings) {
@@ -2652,11 +2608,9 @@ let serverStatusInterval = null;
 let versionCheckInterval = null;
 
 async function checkServerStatus(packKey) {
+  clearInterval(serverStatusInterval);
   const details = packDetails[packKey];
   if (!details || !details.serverIp) return;
-
-  // Clear previous interval if any
-  if (serverStatusInterval) clearInterval(serverStatusInterval);
 
   const fetchStatus = async () => {
     try {
@@ -2665,22 +2619,14 @@ async function checkServerStatus(packKey) {
       
       const response = await fetch(`https://api.mcstatus.io/v2/status/java/${details.serverIp}`);
       const data = await response.json();
+      if (activePack !== packKey) return;
       
       if (data.online) {
         // MOTD Synchronization
         const motd = data.motd?.clean?.trim() || "";
         const m = motd.toLowerCase();
         
-        let serverPack = null;
-        if (m.includes('pluto') || m.startsWith('p')) {
-          serverPack = 'pluto';
-        } else if (m.includes('new world') || m.includes('colonizers') || m.includes('create+') || m.startsWith('2') || m.startsWith('c') || m.startsWith('w')) {
-          serverPack = 'create_new_world';
-        } else if (m.includes('stranded') || m.includes('sea') || m.startsWith('1')) {
-          serverPack = 'stranded_at_sea';
-        } else if (m.includes('cobblemon') || m.startsWith('3')) {
-          serverPack = 'cobblemon';
-        }
+        const serverPack = m.includes('pluto') || m.startsWith('p') ? 'pluto' : null;
 
         // Highlight the server's active pack in the sidebar
         document.querySelectorAll('.modpack-item').forEach(item => {
@@ -2694,24 +2640,17 @@ async function checkServerStatus(packKey) {
         // Sort the list based on server pack and last played time
         sortModpacks(serverPack);
 
-        if (serverPack && serverPack !== packKey) {
-          serverStatusDot.className = 'status-dot offline'; // Using offline (red) dot to indicate mismatch
-          serverStatusText.textContent = `Server is on ${packDetails[serverPack].title}`;
-          serverStatusText.title = '';
-          serverStatusText.style.cursor = 'default';
+        serverStatusDot.className = 'status-dot online';
+        serverStatusText.textContent = `${data.players.online}/${data.players.max} Online`;
+        if (data.players.list && data.players.list.length > 0) {
+          serverStatusText.title = 'Players online:\n' + data.players.list.map(p => p.name_clean).join('\n');
+          serverStatusText.style.cursor = 'help';
+        } else if (data.players.online > 0) {
+          serverStatusText.title = 'Players are hidden by the server';
+          serverStatusText.style.cursor = 'help';
         } else {
-          serverStatusDot.className = 'status-dot online';
-          serverStatusText.textContent = `${data.players.online}/${data.players.max} Online`;
-          if (data.players.list && data.players.list.length > 0) {
-            serverStatusText.title = 'Players online:\n' + data.players.list.map(p => p.name_clean).join('\n');
-            serverStatusText.style.cursor = 'help';
-          } else if (data.players.online > 0) {
-            serverStatusText.title = 'Players are hidden by the server';
-            serverStatusText.style.cursor = 'help';
-          } else {
-            serverStatusText.title = 'No players online';
-            serverStatusText.style.cursor = 'default';
-          }
+          serverStatusText.title = 'No players online';
+          serverStatusText.style.cursor = 'default';
         }
       } else {
         serverStatusDot.className = 'status-dot offline';
@@ -2728,7 +2667,7 @@ async function checkServerStatus(packKey) {
   };
 
   // Initial fetch
-  await fetchStatus();
+  fetchStatus();
   
   // Fetch every 30 seconds
   serverStatusInterval = setInterval(fetchStatus, 30000);
@@ -2736,8 +2675,10 @@ async function checkServerStatus(packKey) {
 
 // Fetch update status from main process
 async function updateVersionCheck() {
+  const packKey = activePack;
   try {
-    const info = await window.api.checkUpdates(activePack);
+    const info = await window.api.checkUpdates(packKey);
+    if (packKey !== activePack) return;
     if (info.localVersion === 'none') {
       statLocalVerEl.textContent = 'Not Installed';
       if (launcherState === 'ready' || launcherState === 'error') {
@@ -2773,6 +2714,7 @@ async function updateVersionCheck() {
       }
     }
   } catch (err) {
+    if (packKey !== activePack) return;
     console.error('Update check failed:', err);
     statLocalVerEl.textContent = 'Error Checking';
     if (launcherState === 'ready' || launcherState === 'error') {
@@ -2833,12 +2775,10 @@ async function loadSettings() {
     settingsGpu.checked = settings.forceDiscreteGpu !== false;
   }
   
-  // Halloween Season Mode
-  const isHalloween = isHalloweenActive(settings.halloweenTheme);
-  if (settingsHalloween) {
-    settingsHalloween.checked = isHalloween;
-  }
-  setHalloweenMode(isHalloween);
+  settingsTheme.value = settings.launcherTheme || 'auto';
+  if (!settingsTheme.value) settingsTheme.value = 'auto';
+  settingsSnow.checked = settings.snowfall !== false;
+  applyAppearance();
 
   // Ensure addons object exists
   if (!configSettings.addons) {
@@ -2858,14 +2798,15 @@ async function saveSettingsData() {
     selectedPack: activePack,
     mockMode: settingsMock.checked,
     forceDiscreteGpu: settingsGpu ? settingsGpu.checked : true,
-    halloweenTheme: settingsHalloween ? halloweenSettingFor(settingsHalloween.checked) : (configSettings.halloweenTheme ?? null),
+    launcherTheme: settingsTheme.value,
+    snowfall: settingsSnow.checked,
     addons: configSettings.addons || {}
   };
 
   const res = await window.api.saveSettings(settings);
   if (res.success) {
     configSettings = settings;
-    setHalloweenMode(isHalloweenActive(settings.halloweenTheme));
+    applyAppearance();
     // sync visual inputs
     usernameInput.value = settings.nickname;
     updateUserAvatar(settings.nickname);
@@ -2893,7 +2834,7 @@ function updateUserAvatar(name) {
     // Debounce the network request by 500ms
     avatarDebounceTimeout = setTimeout(() => {
       // Fetch 2D face avatar from mc-heads.net API (falls back to Steve if not a premium account)
-      avatarPreview.style.backgroundImage = `url('https://mc-heads.net/avatar/${encodeURIComponent(name.trim())}/100')`;
+      avatarPreview.style.backgroundImage = `url("https://mc-heads.net/avatar/${encodeURIComponent(name.trim())}/100"), url("bucket.png")`;
       avatarPreview.style.backgroundSize = 'cover';
       avatarPreview.style.backgroundPosition = 'center';
     }, 500);
@@ -2946,6 +2887,12 @@ settingsBtn.addEventListener('click', () => {
 });
 
 modalClose.addEventListener('click', () => settingsModal.classList.add('hidden'));
+const creditsModal = document.getElementById('credits-modal');
+document.getElementById('credits-btn').addEventListener('click', () => creditsModal.showModal());
+creditsModal.addEventListener('click', e => {
+  if (e.target === creditsModal) creditsModal.close();
+});
+
 settingsModal.addEventListener('click', (e) => {
   if (e.target === settingsModal) settingsModal.classList.add('hidden');
 });
@@ -2980,12 +2927,24 @@ browseJavaBtn.addEventListener('click', async () => {
 
 settingsSaveBtn.addEventListener('click', saveSettingsData);
 
-if (settingsHalloween) {
-  settingsHalloween.addEventListener('change', (e) => {
-    setHalloweenMode(e.target.checked);
-    if (configSettings) {
-      configSettings.halloweenTheme = halloweenSettingFor(e.target.checked);
-      window.api.saveSettings(configSettings).catch(err => console.warn('Failed to save Halloween setting:', err));
+window.api.onCalendarChanged(applyAppearance);
+// Store the selected policy, never the result of today's calendar lookup.
+for (const control of [settingsTheme, settingsSnow]) {
+  control.addEventListener('change', async () => {
+    const previous = configSettings;
+    const next = { ...previous, launcherTheme: settingsTheme.value, snowfall: settingsSnow.checked };
+    configSettings = next;
+    applyAppearance();
+    try {
+      const result = await window.api.saveSettings(next);
+      if (!result.success) throw new Error(result.error);
+    } catch (error) {
+      if (configSettings !== next) return;
+      configSettings = previous;
+      settingsTheme.value = previous.launcherTheme || 'auto';
+      settingsSnow.checked = previous.snowfall !== false;
+      applyAppearance();
+      showCustomAlert('Could not save the theme. ' + error.message, 'error');
     }
   });
 }
@@ -3570,15 +3529,7 @@ if (packSettingsSave) {
         shaders: editingPackSettings === 'pluto' ? false : packSettingsShaders.checked
       };
       
-      const settings = {
-        nickname: settingsNickname.value.trim() || 'Player',
-        ramGb: parseInt(settingsRam.value, 10),
-        javaPath: settingsJava.value.trim(),
-        jvmArgs: settingsArgs.value.trim(),
-        selectedPack: activePack,
-        mockMode: settingsMock.checked,
-        addons: configSettings.addons
-      };
+      const settings = { ...configSettings, selectedPack: activePack };
       
       const res = await window.api.saveSettings(settings);
       if (res.success) {
@@ -3784,11 +3735,10 @@ playBtn.addEventListener('click', async () => {
 
   // Ensure current trimmed nickname is saved immediately to settings
   const finalNick = trimmedNick || 'Player';
-  if (configSettings) configSettings.nickname = finalNick;
-  if (usernameInput) usernameInput.value = finalNick;
-  if (settingsNickname) settingsNickname.value = finalNick;
+  configSettings.nickname = finalNick;
+  usernameInput.value = settingsNickname.value = finalNick;
   updateUserAvatar(finalNick);
-  if (configSettings) await window.api.saveSettings(configSettings);
+  await window.api.saveSettings(configSettings);
 
   // Update last played timestamp and re-sort
   localStorage.setItem('lastPlayed_' + activePack, Date.now());
@@ -3858,7 +3808,7 @@ window.api.onUpdateStatus((data) => {
     progressFill.style.width = '100%';
     progressPercentage.textContent = '100%';
   } else if (data.status === 'ready') {
-    progressStatus.textContent = 'Modpack updated!';
+    progressStatus.textContent = data.message || 'Modpack updated!';
     progressFill.style.width = '100%';
     progressPercentage.textContent = '100%';
     // update local tag
@@ -4114,9 +4064,6 @@ window.api.onLaunchStatus((data) => {
 
 // App Initiation
 async function initApp() {
-  initParticles();
-  animate();
-  
   // Launcher Updater UI
   const updateOverlay = document.getElementById('launcher-update-overlay');
   const updateStatus = document.getElementById('launcher-update-status');
@@ -4151,7 +4098,7 @@ async function initApp() {
     });
   }
 
-  // Load local client settings configuration
+  // Apply the saved theme before the first layout, including for returning players.
   await loadSettings();
 
   // Get and display app version
@@ -4170,10 +4117,7 @@ async function initApp() {
   sortModpacks();
 
   // Load saved pack or default to pluto
-  let initialPack = (configSettings && configSettings.selectedPack && packDetails[configSettings.selectedPack]) 
-    ? configSettings.selectedPack 
-    : 'pluto';
-  switchModpack(initialPack);
+  switchModpack(configSettings.selectedPack);
 }
 
 // Sort modpacks in the UI
@@ -4201,12 +4145,14 @@ function sortModpacks(activeServerPack = null) {
   });
   
   // Re-append to container in new order
-  items.forEach(item => listContainer.appendChild(item));
+  const newYear = listContainer.querySelector('.new-year');
+  items.forEach(item => listContainer.insertBefore(item, newYear));
 }
 
 // Modpack Click List Handlers
 document.querySelectorAll('.modpack-item').forEach(item => {
-  item.addEventListener('click', () => {
+  item.addEventListener('click', (e) => {
+    if (e.target.closest('.pack-settings-btn')) return;
     switchModpack(item.dataset.pack);
   });
 });
@@ -4216,6 +4162,20 @@ winMinimizeBtn.addEventListener('click', () => window.api.minimizeWindow());
 winMaximizeBtn.addEventListener('click', () => window.api.maximizeWindow());
 winCloseBtn.addEventListener('click', () => window.api.closeWindow());
 
-// Run Init
-initApp();
+function revealLauncher() {
+  document.body.hidden = false;
+  // Linux does not support native window opacity. Fade the whole page there.
+  if (!window.api.nativeWindowFade && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 350, easing: 'ease-out' });
+  }
+  // Submit the themed scene. The main process checks its presentation on Windows.
+  requestAnimationFrame(() => requestAnimationFrame(() => window.api.launcherReady()));
+  animate();
+}
+
+initApp().catch(error => {
+  console.error('Launcher initialization failed:', error);
+  applyAppearance();
+  showCustomAlert(error.message, 'error', 'Launcher startup failed');
+}).finally(revealLauncher);
 

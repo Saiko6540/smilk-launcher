@@ -1,6 +1,6 @@
 {
   "name": "smilk-launcher",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Custom Minecraft Launcher with dynamic animated themes",
   "author": "Saiko <maksum2007123@gmail.com>",
   "license": "MIT",
@@ -19,6 +19,18 @@
     "npmRebuild": false,
     "appId": "com.smilk.launcher",
     "productName": "smilk",
+    "files": [
+      "**/*",
+      "!scratch/**",
+      "!test/**",
+      "!docs/**",
+      "!screenshots/**",
+      "!.agents/**",
+      "!.github/**",
+      "!settings.json",
+      "!example.txt",
+      "!*.log"
+    ],
     "directories": {
       "output": "dist"
     },

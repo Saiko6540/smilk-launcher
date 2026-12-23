@@ -1,6 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
+const nativeWindowFade = process.platform !== 'linux';
+
 contextBridge.exposeInMainWorld('api', {
+  nativeWindowFade,
+  launcherReady: () => ipcRenderer.send('launcher-ready', nativeWindowFade && !window.matchMedia('(prefers-reduced-motion: reduce)').matches),
   loadSettings: () => ipcRenderer.invoke('load-settings'),
   saveSettings: (settings) => ipcRenderer.invoke('save-settings', settings),
   resetSettings: () => ipcRenderer.invoke('reset-settings'),
@@ -36,6 +40,11 @@ contextBridge.exposeInMainWorld('api', {
   repairProfile: (packKey) => ipcRenderer.invoke('repair-profile', packKey),
 
   // Event listeners
+  onCalendarChanged: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on('calendar-changed', listener);
+    return () => ipcRenderer.removeListener('calendar-changed', listener);
+  },
   onAppUpdateState: (callback) => {
     const listener = (event, data) => callback(data);
     ipcRenderer.on('app-update-state', listener);

@@ -1,0 +1,420 @@
+/* Seasonal chrome sits above the existing pack scenes. The classic UI remains available. */
+body:not(.winter) .winter-only, .winter .modpack-icon > span { display: none !important; }
+body:not(.winter) .gift-pack::before, body:not(.winter) .gift-pack::after { display: none; }
+body:not(.winter) .gift-pack { --tint: var(--primary-rgb); --box: var(--primary); --ribbon: #e9e4ff; }
+.appearance-row select {
+  cursor: pointer;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: #121a27;
+  padding: 10px 14px;
+  color: #fff;
+  font: 600 14px 'Outfit', 'Segoe UI', sans-serif;
+}
+
+body.winter {
+  --primary: #ffdb87;
+  --primary-rgb: 255, 219, 135;
+  --accent: #81dfbe;
+  --border-color: #9ddec537;
+  --card-bg: #174643;
+  --glow: 0 4px 20px #04111747;
+  --spruce: #0b302f;
+  --gold: #ffdc92;
+  --cream: #fff6de;
+  --muted: #b4cccb;
+  --sky: #0c2333;
+  --ruby: #d53348;
+  --berry: linear-gradient(#f76161, #dd3647 53%, #c8273d);
+  --side: clamp(262px, 25vw, 300px);
+  --gutter: clamp(32px, 4vw, 80px);
+  font-family: 'Outfit', 'Segoe UI', sans-serif;
+  background-color: #0c1c31;
+  color: var(--cream);
+}
+.winter :is(button, input, textarea, select):focus-visible {
+  outline: 2px solid #ffe0a1;
+  outline-offset: 2px;
+}
+.winter button { font-family: inherit; }
+.winter .window-title-bar {
+  background: #071c24;
+  border-bottom: 1px solid #f4d89926;
+}
+.winter .title-bar-drag-area { color: #dfede8; }
+.winter-edition { color: #ebd39b; font-size: 11px; margin-left: 12px; }
+.winter .title-bar-controls button { color: #b2c9ce; }
+.winter .app-container {
+  background: linear-gradient(90deg, #04152500 var(--side), #0617268a var(--side), #05132530 58%, transparent 77%);
+}
+.winter .sidebar {
+  flex: 0 0 var(--side);
+  background: linear-gradient(155deg, #103d38f7, #08272bf5 43%, #071d27f5);
+  border-right: 1px solid #cce6d634;
+  box-shadow: 6px 0 35px #020f1e40;
+}
+.winter .sidebar-header {
+  padding: 19px 24px;
+  min-height: 94px;
+  gap: 12px;
+  border: none;
+  background: radial-gradient(ellipse at 22% -20%, #62dfa329, transparent 73%);
+}
+.winter .brand-main {
+  color: var(--cream);
+  -webkit-text-fill-color: currentColor;
+  background: none;
+  font: 900 29px/1 'Outfit','Segoe UI',sans-serif;
+  letter-spacing: -.8px;
+}
+.winter #app-version-display {
+  font-size: 11px !important; font-weight: 600;
+  color: var(--muted) !important;
+  margin: 4px 0 0 2px !important;
+  letter-spacing: 1.6px;
+}
+.winter .bucket-container, .winter .bucket-img { width: 42px; height: 42px; }
+.winter .logo-icon { margin-top: 8px; filter: drop-shadow(1px 3px 3px #001b22); }
+.santa-hat { position: absolute; width: 45px; height: 29px; top: -13px; left: 3px; transform: rotate(10deg); }
+.santa-bell {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: #ffc96110;
+  color: var(--gold);
+  border: 1px solid #ffd27545;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.santa-bell svg { width: 19px; height: 19px; }
+.santa-bell:hover, .santa-bell.ringing { background: #ffc96132; box-shadow: 0 0 15px #ffd37921; }
+.santa-bell:is(:hover, .ringing) svg { animation: ring-bell .38s ease-in-out 3; transform-origin: 50% 16%; }
+@keyframes ring-bell { 25% { transform: rotate(-24deg); } 75% { transform: rotate(24deg); } }
+
+.winter .modpack-list {
+  padding: 4px 16px 0;
+  gap: 10px;
+  overflow-x: hidden;
+  min-height: 0;
+}
+.winter .modpack-item {
+  padding: 13px 10px 13px 13px;
+  gap: 11px;
+  background: #c5faff08;
+  border: 1px solid #c6eeda21;
+  border-radius: 13px;
+}
+.winter .modpack-item:hover { background: #bee7d215; transform: translateY(-1px); }
+.winter .modpack-item.active {
+  border-color: #f7d788aa;
+  background: linear-gradient(110deg,#22544a,#133d39);
+  box-shadow: 0 3px 12px #0316234a, inset 0 1px 0 #fff9c11f;
+}
+.winter .modpack-item.server-active::after { width: 6px; height: 6px; top: 8px; right: 9px; }
+.winter .modpack-name { font-size: 16px; color: #f7fbf6; }
+.winter .modpack-meta { font-size: 11px; margin-top: 3px; color: var(--muted); }
+.winter .modpack-item.active .modpack-name { color: var(--gold); }
+.winter .modpack-icon {
+  background: #101d318c;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.winter .modpack-icon svg { width: 34px; height: 34px; }
+.winter .pack-settings-btn { color: #bad4cc; padding: 7px; }
+.winter .new-year { margin-top: 14px; gap: 9px; }
+.winter .new-year h2 {
+  color: var(--gold);
+  margin-bottom: 5px;
+  letter-spacing: 2.1px;
+  font-size: 11px;
+}
+.winter .new-year h2::before, .winter .new-year h2::after { background: linear-gradient(90deg,transparent,#e8c673a6); }
+.winter .gift-pack { padding: 10px 16px; gap: 14px; min-height: 59px; }
+.winter .gift-pack span { color: color-mix(in srgb,rgb(var(--tint)) 60%,white); }
+.winter .gift-pack::before { width: 52px; }
+.winter .gift-pack::after { right: 22px; top: 7px; }
+#winter-village {
+  display: block;
+  width: 100%;
+  height: clamp(56px, 12vh, 108px);
+  flex-shrink: 0;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.winter .sidebar-footer {
+  background: #081f29;
+  border-top: 1px solid #b7e8ef47;
+  gap: 10px;
+  padding: 16px;
+}
+.winter .footer-btn {
+  height: 40px;
+  padding: 0;
+  color: #e7f2ed;
+  background: #83cbb110;
+  border: 1px solid #b3d9d72a;
+  font-size: 13px;
+}
+.winter .footer-btn svg { color: #9ce0cb; }
+.winter .footer-btn:hover { border-color: #ffd97780; background: #ffffff14; color: var(--gold); }
+
+/* Dashboard and launch controls */
+.winter .dashboard {
+  padding: clamp(84px, 13vh, 180px) var(--gutter) clamp(26px, 5vh, 68px);
+  min-width: 0;
+}
+#winter-lights {
+  pointer-events: none;
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 100px;
+  z-index: 2;
+}
+.winter .pack-display { margin-top: 0; max-width: min(55%, 480px); }
+.winter .pack-header-badges { gap: 10px; margin: 0 0 8px; }
+.winter .pack-badge {
+  font: 700 11px/1.3 'Outfit','Segoe UI',sans-serif;
+  letter-spacing: 1.8px;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.winter .pack-badge::before { content: "✦"; margin-right: 8px; font-size: 15px; }
+.winter .pack-title {
+  position: relative;
+  width: fit-content;
+  font-size: clamp(55px, 6.2vw, 90px);
+  line-height: 1.05;
+  font-weight: 850;
+  letter-spacing: -2.6px;
+  color: #fff9e9;
+  text-shadow: 0 3px 0 #76939d, 0 6px 0 #12344d, 0 10px 24px #071525ab;
+  margin-bottom: 17px;
+}
+.winter .pack-title::after {
+  content: "✦";
+  position: absolute;
+  color: #ffe6a0;
+  text-shadow: 0 0 12px #ffe38491;
+  font-size: .33em;
+  left: calc(100% + 12px);
+  top: 6%;
+}
+body.winter .dashboard .pack-description {
+  max-width: 100%;
+  font-size: clamp(15px, 1.45vw, 18px);
+  font-weight: 400;
+  line-height: 1.5;
+  color: #e1edf3;
+  text-shadow: 0 2px 6px #020d22;
+  margin-bottom: clamp(18px, 3.5vh, 40px);
+}
+body.winter .dashboard .pack-stats {
+  display: grid;
+  grid-template-columns: .92fr 1.08fr;
+  max-width: 378px;
+  gap: 7px;
+}
+body.winter .dashboard .stat-pill {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  background: linear-gradient(105deg,#0a243bd9,#0d293e99);
+  border: 1px solid #cdeff827;
+  border-radius: 11px;
+  padding: 11px 14px;
+  backdrop-filter: blur(12px);
+  min-width: 0;
+}
+.winter .dashboard .stat-label { font-size: 10px; font-weight: 650; color: #b9d6df; }
+.winter .dashboard .stat-value { font-size: 14px; color: #fffcf2; overflow-wrap: anywhere; }
+.winter .server-status-wrapper { min-width: 0; }
+
+body.winter .dashboard .control-bar {
+  position: relative;
+  border: 1px solid #a1cfcd82;
+  box-shadow: 0 10px 32px #0710256b, inset 0 1px 0 #f1f7ef31;
+  background: linear-gradient(105deg, #0b3036f5, #0b2430f2);
+  border-radius: 19px;
+  padding: 20px 24px;
+  gap: clamp(14px,2vw,30px);
+}
+#winter-tree {
+  position: absolute;
+  right: 5px;
+  bottom: calc(100% - 3px);
+  width: min(36%, 34vh, 340px);
+  height: auto;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+.winter .user-widget { min-width: 155px; gap: 10px; }
+.winter .user-avatar {
+  background-color: #134c46;
+  background-image: linear-gradient(135deg,#32866e,#155849);
+  border-radius: 10px;
+  border: 1px solid #80c5a996;
+  font: 800 20px 'Outfit',sans-serif;
+  color: #e2fff7;
+  box-shadow: inset 0 -3px 1px #1939373b;
+  image-rendering: pixelated;
+}
+.winter .nickname-label { color: #accccf; letter-spacing: 1.1px; font-weight: 600; margin: 0 0 4px; }
+.winter .username-inline { background: #0a192c6b; color: white; border-color: #a7ded627; border-radius: 7px; }
+.winter .launcher-info { color: #bed9d6; min-width: 88px; }
+.winter #mode-badge { border: none; letter-spacing: .9px; padding: 0; background: none; color: var(--gold); }
+.winter #mode-badge.off { color: #ace6cc; }
+.winter .info-version { color: #c7dedd; }
+.winter .info-author { color: #a6c7c4; }
+.winter .action-widget { min-width: 0; max-width: 430px; }
+.winter .action-widget::before, .winter .control-bar::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: 7px;
+  top: -4px;
+  width: 42%;
+  height: 11px;
+  background: linear-gradient(#fcffff 0 56%,#c7e6ee 56% 76%,#95c4d2 76%);
+  clip-path: polygon(0 45%, 6% 25%, 12% 25%, 14% 0, 32% 0, 36% 18%, 60% 18%, 64% 35%, 92% 35%, 100% 60%, 76% 60%, 76% 85%, 70% 85%, 70% 60%, 48% 60%, 48% 76%, 30% 76%, 30% 100%, 23% 100%, 23% 65%, 0 65%);
+}
+.winter .control-bar::before { width: 19%; top: -6px; height: 13px; left: 15px; }
+body.winter .dashboard .play-button {
+  font: 850 clamp(18px,1.9vw,24px)/1 'Outfit','Segoe UI',sans-serif;
+  letter-spacing: 2.5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 11px;
+  background: var(--berry);
+  border: 1px solid #ff9690;
+  border-bottom: 4px solid #981933;
+  border-radius: 12px;
+  box-shadow: inset 0 2px 0 #ffb6988c, 0 0 26px #e4324745;
+  text-shadow: 0 2px 1px #9b203d;
+}
+.winter .play-button:disabled { font-size: 14px !important; letter-spacing: 1px !important; }
+.winter .play-arrow { width: 14px; height: 16px; filter: drop-shadow(0 2px 0 #aa2235); }
+.winter .play-button:disabled .play-arrow { display: none; }
+.winter .play-button::before, .winter .play-button::after {
+  position: absolute;
+  content: "";
+  width: 50px;
+  top: 0;
+  bottom: 0;
+  opacity: .2;
+  background: repeating-linear-gradient(120deg,#fff3d8 0 7px,transparent 7px 15px);
+  mask-image: linear-gradient(90deg,#000,transparent);
+}
+.winter .play-button::before { left: 0; }
+.winter .play-button::after { right: 0; transform: rotate(180deg); }
+.winter .play-button:hover { filter: brightness(1.12); }
+.winter .progress-container { margin-top: 8px; gap: 5px; }
+.winter .progress-bar-fill {
+  background: repeating-linear-gradient(130deg,#ff7b80 0 7px,#fff1ce 7px 14px) !important;
+}
+.winter #progress-status { color: #d4edea; }
+
+/* Shared dialogs, including updates, diagnostics and the credits. */
+.winter .modal-overlay, .winter #credits-modal::backdrop {
+  background: #040d1b9e;
+  backdrop-filter: blur(12px);
+}
+.winter .settings-card, .winter #credits-modal .settings-card, .winter #launcher-update-overlay .modal {
+  background: radial-gradient(120% 65% at 0 0,#16504785,transparent), linear-gradient(155deg,#102f37,#0b1c2b);
+  border: 1px solid #97cebd60;
+  border-radius: 19px;
+  box-shadow: 0 32px 80px #0008, inset 0 1px 0 #fff1da30;
+  color: var(--cream);
+  max-height: calc(100vh - 82px);
+}
+.winter .settings-card::before, .winter #launcher-update-overlay .modal::before {
+  content: "";
+  height: 4px;
+  display: block;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(120deg,#ef5561 0 8px,#ffecc1 8px 13px,#2f997f 13px 21px,#ffecc1 21px 26px);
+}
+.winter .modal-header { border-color: #87cdba30; padding: 19px 24px; gap: 12px; }
+.winter .modal-header h2, .winter #credits-heading {
+  font: 750 22px/1.25 'Outfit','Segoe UI',sans-serif;
+  letter-spacing: -.45px;
+  color: var(--cream);
+}
+.winter .modal-header h2::before { content: "❄"; color: #aee8ef; margin-right: 11px; font-size: 20px; }
+.winter .close-btn { color: #b9d5d2; }
+.winter .close-btn:hover { color: #fff; }
+.winter .modal-body { padding: 22px 25px; gap: 18px; }
+.winter .modal-footer { background: #0719247a; border-color: #8cbdb33d; align-items: center; padding: 15px 20px; }
+.winter .appearance-row { padding-bottom: 16px; border-bottom: 1px solid #bfddd321; }
+.winter .form-group label { color: var(--cream); font-size: 14px; }
+.winter .form-tip { color: #b1cbce; font-size: 12px; line-height: 1.45; }
+.winter .range-labels { color: #abcdd0; }
+.winter .range-labels span { white-space: nowrap; }
+.winter .addon-control-card, .winter .form-group input[type="text"], .winter .form-group textarea,
+.winter .appearance-row select {
+  border-color: #97c9c248;
+  background-color: #071d29;
+  color: #ecfdff;
+}
+.winter .form-group input:focus, .winter .form-group textarea:focus { border-color: var(--gold); }
+.winter #pack-shaders-subtitle, .winter #pack-shaders-help-btn, .winter #shaders-dropzone span {
+  color: #b4ced5 !important;
+}
+.winter #shaders-dropzone { border-color: #9ccfcd61; }
+.winter .addon-control-card { padding: 13px; }
+.winter #pack-settings-modal .modal-body { gap: 8px; }
+.winter .slider-switch { background: #23494d; }
+.winter input:checked + .slider-switch { background: #208761; box-shadow: 0 0 10px #38d29538; }
+.winter input[type="range"]::-webkit-slider-thumb { background: #ffdb8d; }
+.winter .secondary-btn, .winter .input-with-button button { background-color: #b4e4e40c; color: #d4eee8; border-color: #90d6c23d; }
+.winter .secondary-btn:hover, .winter .input-with-button button:hover { background-color: #9cf1d71a; }
+.winter .save-btn {
+  background: var(--berry);
+  color: #fff;
+  border: 1px solid #fb8785;
+  padding: 11px 16px;
+  box-shadow: inset 0 -2px 0 #9a152f6e;
+}
+.winter .danger-btn { color: #ff9a9c; }
+.winter #credits-modal .settings-card { padding: 0 38px 26px; }
+.winter #credits-modal .settings-card::before { width: calc(100% + 76px); margin-bottom: 30px; }
+.winter #credits-modal h3 { color: #ffe09b; }
+.winter #credits-modal h3 span, .winter #credits-modal p { color: #c1dddc; }
+.winter #credits-heading { font-size: 28px; }
+.winter #launcher-update-overlay { background: #041224da !important; }
+.winter #launcher-update-overlay .modal { overflow: hidden; padding: 0 26px 24px; }
+.winter #launcher-update-overlay .modal::before { margin: 0 -26px 24px; }
+.winter #launcher-update-overlay h2 { color: var(--gold) !important; margin-bottom: 8px; }
+
+@media (max-height: 699px) {
+  .winter .sidebar-header { min-height: 77px; padding: 12px 23px; }
+  .winter .modpack-item { padding-block: 9px; }
+  .winter .new-year { margin-top: 7px; gap: 7px; }
+  .winter .gift-pack { min-height: 50px; padding-block: 6px; }
+  .winter .sidebar-footer { padding-block: 12px; }
+  #winter-village { height: 54px; }
+  .winter .dashboard { padding-block: 75px 24px; }
+  .winter .pack-title { font-size: 52px; margin-bottom: 12px; }
+  body.winter .dashboard .pack-description { margin-bottom: 14px; font-size: 14px; }
+  body.winter .dashboard .stat-pill { padding-block: 9px; }
+  body.winter .dashboard .control-bar { padding-block: 14px; }
+}
+@media (max-width: 1000px) {
+  .winter .dashboard { --gutter: 28px; }
+  .winter .pack-display { max-width: 56%; }
+  body.winter .dashboard .control-bar { padding-inline: 16px; gap: 12px; }
+  body.winter .dashboard .play-button { letter-spacing: 1.2px; font-size: 16px; }
+  body.winter .dashboard .stat-pill { padding-inline: 10px; }
+  .winter .dashboard .stat-value { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winter .logo-icon, .winter .santa-bell svg, .winter .pack-display, .winter .control-bar,
+  .winter .settings-card, .winter .modpack-item::after { animation: none; }
+}
