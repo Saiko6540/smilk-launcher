@@ -1,0 +1,62 @@
+name: Rebuild Linux packages
+
+# Adds or replaces the Linux files of a release that is already published.
+# Run it by hand, or push a branch named linux-packages/<tag>.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to rebuild, for example v1.3.0
+        required: true
+  push:
+    branches:
+      - 'linux-packages/v*'
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Read the release tag
+        env:
+          NAME: ${{ inputs.tag || github.ref_name }}
+        run: echo "TAG=${NAME##*/}" >> "$GITHUB_ENV"
+
+      - name: Checkout the release tag
+        uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.TAG }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Linux build dependencies (RPM tools)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm libarchive-tools
+
+      - name: Build packages
+        run: npx electron-builder --linux --publish never
+
+      - name: Upload packages to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          VERSION="${TAG#v}"
+          test -s dist/latest-linux.yml
+          grep -qx "version: $VERSION" dist/latest-linux.yml
+          gh release upload "$TAG" --clobber \
+            "dist/smilk-$VERSION.AppImage" \
+            "dist/smilk-$VERSION.tar.gz" \
+            "dist/smilk-$VERSION.x86_64.rpm"
+          # Players look for this file, so it goes last.
+          gh release upload "$TAG" --clobber dist/latest-linux.yml
