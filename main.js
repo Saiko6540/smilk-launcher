@@ -1,4 +1,12 @@
 const { app, BrowserWindow, ipcMain, dialog, shell, screen, systemPreferences } = require('electron');
+
+// Only one launcher may run. Asking for the lock also tells the running copy to
+// come forward. This stays first, so a second copy never touches the log or settings.
+if (!app.requestSingleInstanceLock()) {
+  app.exit(0);
+  return;
+}
+
 const path = require('path');
 const fs = require('fs');
 const { checkAndInstallUpdate, resolveGitHubBranchModpack } = require('./updater');
@@ -67,6 +75,16 @@ function setDiscordActivity(data, season = currentSeason()) {
 
 let mainWindow;
 let consoleWindow;
+let launcherShown = false;
+
+app.on('second-instance', () => {
+  // While it is still starting, the launcher is about to appear on its own.
+  if (!mainWindow || mainWindow.isDestroyed() || !launcherShown) return;
+  if (mainWindow.isMinimized()) mainWindow.restore();
+  mainWindow.show();
+  mainWindow.focus();
+  mainWindow.webContents.send('launcher-raised');
+});
 const userDataPath = app.getPath('userData');
 const settingsPath = path.join(userDataPath, 'settings.json');
 const logFilePath = path.join(userDataPath, 'launcher.log');
@@ -170,6 +188,8 @@ function createWindow() {
     }
   });
   mainWindow = win;
+  launcherShown = false;
+  win.once('show', () => { launcherShown = true; });
   const intro = prepareIntro(win);
 
   // A native ready-to-show event can precede the settings IPC and the first scene.
@@ -355,6 +375,8 @@ app.on('window-all-closed', () => {
 });
 
 ipcMain.handle('install-app-update', () => {
+  // On Linux the updated copy starts before this one has closed.
+  app.releaseSingleInstanceLock();
   autoUpdater.quitAndInstall(false, true);
 });
 

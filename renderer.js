@@ -2928,6 +2928,11 @@ browseJavaBtn.addEventListener('click', async () => {
 settingsSaveBtn.addEventListener('click', saveSettingsData);
 
 window.api.onCalendarChanged(applyAppearance);
+// The launcher fades out and hides during a game. Opening it again brings it back.
+window.api.onLauncherRaised(() => {
+  clearTimeout(hideTimeout);
+  document.body.classList.remove('fade-out');
+});
 // Store the selected policy, never the result of today's calendar lookup.
 for (const control of [settingsTheme, settingsSnow]) {
   control.addEventListener('change', async () => {

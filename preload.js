@@ -40,6 +40,11 @@ contextBridge.exposeInMainWorld('api', {
   repairProfile: (packKey) => ipcRenderer.invoke('repair-profile', packKey),
 
   // Event listeners
+  onLauncherRaised: (callback) => {
+    const listener = () => callback();
+    ipcRenderer.on('launcher-raised', listener);
+    return () => ipcRenderer.removeListener('launcher-raised', listener);
+  },
   onCalendarChanged: (callback) => {
     const listener = () => callback();
     ipcRenderer.on('calendar-changed', listener);
