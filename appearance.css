@@ -1,0 +1,280 @@
+/* Electron resolves the user's override or OS preference for every window. */
+:root { color-scheme: light dark; }
+.color-setting {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.color-modes {
+  display: flex;
+  padding: 4px;
+  border-radius: 12px;
+  background: #02081657;
+  border: 1px solid #deefff24;
+}
+.color-modes label { position: relative; cursor: pointer; }
+.color-modes input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.color-modes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 92px;
+  height: 34px;
+  padding: 0 13px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #bfccdb;
+}
+.color-modes svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.color-modes label:hover span { background: #ffffff0d; color: white; }
+.color-modes input:checked + span {
+  color: var(--primary);
+  background: rgba(var(--primary-rgb), .14);
+  box-shadow: inset 0 0 0 1px rgba(var(--primary-rgb), .42);
+}
+.color-modes input:focus-visible + span, .switch input:focus-visible + .slider-switch {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.row-group .form-tip { white-space: normal; }
+.range-labels span { white-space: nowrap; }
+body.halloween-mode .pack-description { max-width: min(100%, 400px); }
+#settings-modal .settings-card { max-height: calc(100vh - 76px); }
+body:not(.winter) #launcher-update-overlay .modal { padding: 26px; border-radius: 18px; }
+body:not(.winter) #launcher-update-overlay h2 { margin-bottom: 10px; }
+
+/* Keep the original night scenes, with stronger contrast for small labels. */
+@media (prefers-color-scheme: dark) {
+  body:not(.winter) :is(.modpack-meta, .form-tip, .range-labels, .info-version, .info-author,
+    .nickname-label, .stat-label, .pack-settings-btn) { color: #c0bed1; }
+  body:not(.winter) #app-version-display { color: #c0bed1 !important; }
+  body:not(.winter) #mode-badge.off { color: #cdc9df; }
+  body:not(.winter) .pack-description { color: #ebe9f7; text-shadow: 0 1px 4px #0b071e; }
+  body:not(.winter) .stat-pill { background: #100e23a8; border-color: #e2deff26; }
+  body:not(.winter) .color-modes input:checked + span { color: #fff; }
+  body:not(.winter):not(.halloween-mode) :is(.play-button,.save-btn) { color: #1c1036; }
+  body.halloween-mode .save-btn { color: #2e1403; }
+  body:not(.winter) .slider-switch { background-color: #ffffff24; }
+  body:not(.winter) input:checked + .slider-switch { background-color: rgba(var(--primary-rgb), .38); }
+}
+
+@media (prefers-color-scheme: light) {
+  :root body {
+    --ink: #222139;
+    --muted: #565776;
+    --primary: #643bad;
+    --primary-rgb: 100, 59, 173;
+    --accent: #274fa8;
+    --paper: #faf9ff;
+    --thin-line: #dedbed;
+    --glow: 0 5px 15px rgba(var(--primary-rgb), .11);
+    --field: #f6f6fc;
+    --danger: #b62240;
+    background: var(--paper);
+    color: var(--ink);
+    accent-color: var(--primary);
+  }
+  :root body.theme-knf {
+    --primary: #0b6b66;
+    --primary-rgb: 11, 107, 102;
+    --accent: #9a5a10;
+    --paper: #f5fbfb;
+    --thin-line: #d2e6e6;
+    --field: #eff8f8;
+  }
+  :root body.winter {
+    --ink: #10373e;
+    --muted: #44646c;
+    --primary: #096757;
+    --primary-rgb: 9, 103, 87;
+    --accent: #024b52;
+    --cream: var(--ink);
+    --gold: #905108;
+    --paper: #f6fcfc;
+    --thin-line: #cfe3e4;
+    --field: #f0f8f8;
+    --berry: linear-gradient(#e74052,#ce243e 55%,#ac1731);
+  }
+  :root body.halloween-mode {
+    --ink: #311830;
+    --muted: #78515a;
+    --primary: #a63f0e;
+    --primary-rgb: 166, 63, 14;
+    --accent: #792f80;
+    --paper: #fff9f3;
+    --field: #fff5ee;
+    --thin-line: #eddaca;
+  }
+
+  /* Window and navigation */
+  :root body .window-title-bar, :root body .sidebar-footer {
+    background: var(--paper);
+    border-color: var(--thin-line);
+  }
+  :root .title-bar-drag-area, :root .title-bar-controls .control-btn { color: var(--muted); }
+  :root .title-bar-controls .control-btn:hover { color: var(--ink); background: var(--thin-line); }
+  .winter-edition { color: var(--gold); }
+  :root body .halloween-badge { color: var(--primary); }
+  :root body .sidebar {
+    background: linear-gradient(160deg, white, var(--paper) 74%, rgba(255,255,255,.92));
+    border-color: var(--thin-line);
+    box-shadow: 4px 0 26px #2339580e;
+  }
+  :root .sidebar-header { border-color: var(--thin-line); }
+  :root body .brand-main { color: var(--ink); background: none; -webkit-text-fill-color: currentColor; }
+  :root .logo-icon { filter: drop-shadow(0 3px 3px #243b532b); }
+  :root body #app-version-display { color: var(--muted) !important; }
+  .santa-bell { background: #fff5da; border-color: #eed49d; }
+  .santa-bell:hover, .santa-bell.ringing { background: #ffe7a5; }
+  :root body .modpack-item.active {
+    background: linear-gradient(115deg, rgba(var(--primary-rgb),.13), rgba(var(--primary-rgb),.045));
+    border-color: rgba(var(--primary-rgb),.45);
+    box-shadow: var(--glow);
+  }
+  :root body .modpack-name { color: var(--ink); }
+  :root body .modpack-item.active .modpack-name, :root .footer-btn svg { color: var(--primary); }
+  :root body .modpack-item.active .modpack-icon { background: #ffffffbc; }
+  :root .modpack-meta, :root .pack-settings-btn, :root .modpack-item:hover .pack-settings-btn { color: var(--muted); }
+  :root .new-year h2 { color: var(--primary); }
+  :root .new-year h2::before, :root .new-year h2::after { background: linear-gradient(90deg, transparent, rgba(var(--primary-rgb),.42)); }
+  .gift-pack {
+    color: var(--ink);
+    background: linear-gradient(115deg, rgba(var(--tint),.13), rgba(var(--tint),.04));
+    border-color: rgba(var(--tint),.33);
+  }
+  :root .gift-pack span { color: color-mix(in srgb, var(--box) 54%, #111835); }
+  .gift-pack::before { opacity: .23; }
+  #winter-village { background: linear-gradient(transparent, #d7eff8); }
+  :root .footer-btn { background: white; color: var(--ink); border-color: var(--thin-line); }
+  :root .footer-btn:hover, :root body .pack-settings-btn:hover { background: var(--field); color: var(--primary); border-color: var(--primary); }
+
+  /* Daylight in the same illustrated scenes */
+  :root body .backdrop-glow {
+    inset: 32px 0 0;
+    transform: none;
+    width: 100%;
+    height: auto;
+    filter: none;
+    opacity: 1;
+    background: radial-gradient(ellipse 51% 45% at 38% 29%, #fcfcffe6, transparent 76%);
+  }
+  :root .winter .app-container { background: none; }
+  :root body.halloween-mode .backdrop-glow {
+    background: radial-gradient(ellipse 57% 45% at 39% 30%, #fffaf2f5, transparent 78%);
+  }
+  :root body .pack-title { color: var(--ink); text-shadow: 0 3px 0 #ffffff99; }
+  :root .winter .pack-title::after { color: #c47209; text-shadow: 0 1px white; }
+  :root body .pack-badge { color: var(--primary); text-shadow: none; }
+  :root body .dashboard .pack-description {
+    color: #2c364e;
+    text-shadow: 0 1px 3px #ffffffae;
+    font-weight: 500;
+    max-width: min(100%, 460px);
+  }
+  :root .halloween-mode .pack-description { width: min(100%, 400px); }
+  :root body .dashboard .stat-pill {
+    background: #ffffffda;
+    border: 1px solid #ffffffed;
+    box-shadow: 0 3px 10px #2738580f;
+  }
+  :root .dashboard .stat-label { color: var(--muted); }
+  :root .dashboard .stat-value { color: var(--ink); }
+  :root body .dashboard .control-bar {
+    background: linear-gradient(105deg,#fffffffa,#f8fbfff2);
+    border: 1px solid white;
+    box-shadow: 0 10px 32px #163e6324, 0 1px 4px #172d4c11;
+  }
+  :root .user-avatar { image-rendering: pixelated; background-color: var(--field); border-color: var(--thin-line); }
+  :root .username-inline { color: var(--ink); border-color: var(--thin-line); background: var(--field); }
+  :root .username-inline:focus { border-color: var(--primary); }
+  :root :is(.nickname-label,.info-version,.info-author,.launcher-info), :root #progress-status { color: var(--muted); }
+  :root #mode-badge, :root #mode-badge.off { color: var(--primary); }
+  :root body:not(.winter):not(.halloween-mode) .play-button { background: linear-gradient(110deg,#8454de,#5b36ab); }
+  :root body.theme-knf:not(.winter):not(.halloween-mode) .play-button { background: linear-gradient(110deg,#12897f,#0b625d); }
+  :root body.halloween-mode .play-button { background: linear-gradient(#db5e16,#b53c0c); }
+  :root .progress-bar-bg { background: var(--thin-line); }
+  :root .winter .progress-bar-fill { background: repeating-linear-gradient(130deg,#d82f48 0 7px,#ffd6b1 7px 14px) !important; }
+
+  /* Launcher settings, modpack options and other dialogs */
+  :root .modal-overlay, :root #credits-modal::backdrop { background: #18243c55; }
+  :root body .settings-card, :root body #credits-modal .settings-card, :root body #launcher-update-overlay .modal {
+    background: white;
+    color: var(--ink);
+    border: 1px solid var(--thin-line);
+    box-shadow: 0 20px 70px #1123453b;
+  }
+  :root .modal-header, :root .modal-footer { background: var(--paper); border-color: var(--thin-line); }
+  .winter .modal-header h2::before { color: var(--primary); }
+  :root .close-btn { color: var(--muted); }
+  :root .close-btn:hover { color: var(--danger); }
+  .color-modes { background: var(--field); border-color: var(--thin-line); }
+  .color-modes span { color: var(--muted); }
+  .color-modes label:hover span { color: var(--primary); background: #fff9; }
+  .color-modes input:checked + span { color: white; background: var(--primary); box-shadow: var(--glow); }
+  :root .form-group label { color: var(--ink); }
+  :root .form-tip, :root .range-labels { color: var(--muted); }
+  :root .form-group input[type="text"], :root .form-group textarea, :root .addon-control-card {
+    border-color: var(--thin-line);
+    background-color: var(--field);
+    color: var(--ink);
+    box-shadow: none;
+  }
+  :root .form-group :is(input[type="text"],textarea):focus { background: white; border-color: var(--primary); }
+  :root :is(button, input, textarea):focus-visible { outline-color: var(--primary); }
+  :root .secondary-btn, :root .input-with-button button { background: white; color: var(--primary); border-color: var(--thin-line); }
+  :root .secondary-btn:hover, :root .input-with-button button:hover { background: var(--field); border-color: var(--primary); }
+  :root .danger-btn { color: var(--danger); }
+  :root .slider-switch { background: #8391a5; border-color: transparent; }
+  :root input:checked + .slider-switch { background: var(--primary); }
+  :root input + .slider-switch::before { background: white; box-shadow: 0 1px 4px #17253233; }
+  :root input[type="range"] { background: var(--thin-line) !important; }
+  :root input[type="range"]::-webkit-slider-thumb { background: var(--primary); box-shadow: var(--glow); }
+  :root .modal-body::-webkit-scrollbar-thumb, :root #resourcepacks-list::-webkit-scrollbar-thumb,
+  :root #installed-shaders-list::-webkit-scrollbar-thumb { background: rgba(var(--primary-rgb), .35); }
+  :root #credits-modal h3, #credits-btn span { color: #b32d57; }
+  :root #credits-modal h3 span, :root #credits-modal p { color: var(--muted); }
+  #credits-modal section + section { border-color: var(--thin-line); }
+
+  /* These panels also receive inline styles from the installer and log handlers. */
+  #pack-settings-modal :is(label, .row-group > span, .addon-control-card p, .tab-btn.active),
+  #opt-settings-fields-wrapper span:not([id]), #resourcepacks-container > p, #opt-not-installed-message span:first-of-type,
+  #java-error-title, #custom-dialog-title, .java-error-card h3 { color: var(--ink) !important; }
+  :root #pack-settings-modal :is(.form-tip, .tab-btn:not(.active), #pack-shaders-help-btn, #shaders-help-panel, #shaders-dropzone, #shaders-dropzone span),
+  #opt-not-installed-message span, #custom-dialog-desc, .java-error-card p, #launcher-update-overlay p,
+  #launcher-update-overlay .progress-container > div { color: var(--muted) !important; }
+  #pack-shaders-builtin-badge { color: #096226 !important; }
+  #shaders-dropzone span { opacity: 1 !important; }
+  #opt-not-installed-message { background: var(--field) !important; border-color: var(--thin-line) !important; }
+  #pack-settings-modal .settings-tabs, #pack-settings-modal .addon-control-card .row-group { border-color: var(--thin-line) !important; }
+  #shaders-dropzone, #shaders-help-panel, #crash-url-input, #installed-shaders-list > div, #resourcepacks-list > div {
+    background: white !important;
+    color: var(--muted) !important;
+    border-color: var(--thin-line) !important;
+  }
+  #shaders-dropzone:is(:hover,.dragover) { border-color: var(--primary) !important; }
+  #installed-shaders-list button { color: var(--danger) !important; }
+  :root #launcher-update-overlay { background: #dbe3edba !important; }
+  #launcher-update-overlay .progress-container { background: var(--field) !important; }
+  #launcher-update-overlay .progress-bar-bg { background: var(--thin-line) !important; }
+  :root #launcher-update-overlay h2 { color: var(--primary) !important; }
+  #java-auto-btn, #crash-upload-btn, #custom-dialog-confirm { background: var(--primary) !important; }
+}

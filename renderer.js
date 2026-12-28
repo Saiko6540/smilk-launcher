@@ -4,10 +4,23 @@ const packDetails = {
     title: 'Pluto',
     description: 'Build automated factories with Create, explore new terrain and take your next adventure into space.',
     mcVersion: '1.21.1',
-    loader: 'NeoForge-21.1.257',
-    serverIp: '185.206.149.27:25601'
+    loader: 'NeoForge-21.1.264',
+    serverIp: '185.206.149.27:25601',
+    builtinShaders: true
+  },
+  knf: {
+    title: 'Create KNF',
+    description: 'Build airships, planes and walking machines that obey real physics. Fly them over flowing rivers, through storms and into the cold.',
+    mcVersion: '1.21.1',
+    loader: 'NeoForge-21.1.269',
+    serverIp: '185.206.149.27:25601',
+    builtinShaders: true
   }
 };
+
+// The pack our server runs now. A pack name in the server's MOTD overrides it.
+const DEFAULT_SERVER_PACK = 'knf';
+let serverPack = DEFAULT_SERVER_PACK;
 
 // UI Elements
 const winMinimizeBtn = document.getElementById('win-minimize');
@@ -47,8 +60,9 @@ const browseJavaBtn = document.getElementById('browse-java-btn');
 const settingsArgs = document.getElementById('settings-args');
 const settingsMock = document.getElementById('settings-mock');
 const settingsGpu = document.getElementById('settings-gpu');
-const settingsTheme = document.getElementById('settings-theme');
 const settingsSnow = document.getElementById('settings-snow');
+const colorModes = Array.from(document.querySelectorAll('input[name="color-mode"]'));
+const lightScheme = window.matchMedia('(prefers-color-scheme: light)');
 const settingsSaveBtn = document.getElementById('settings-save');
 const settingsResetBtn = document.getElementById('settings-reset-btn');
 const settingsClearBtn = document.getElementById('settings-clear-btn');
@@ -218,7 +232,7 @@ function updatePlutoCache(W, H, horizonY, groundY) {
   plutoCachedH = H;
   plutoMountainPoints = [];
   plutoSnowCapPoints = [];
-  for (let x = 0; x <= W; x += 20) {
+  for (let x = 0; x < W + 20; x += 20) {
     const peak = Math.sin(x * 0.004 + 0.3) * 110 + Math.cos(x * 0.009) * 45;
     const my = horizonY - 30 - Math.abs(peak);
     plutoMountainPoints.push({ x, my });
@@ -231,7 +245,7 @@ function updatePlutoCache(W, H, horizonY, groundY) {
     }
   }
   plutoRidgePoints = [];
-  for (let x = 0; x <= W; x += 25) {
+  for (let x = 0; x < W + 25; x += 25) {
     const my = groundY - 50 - Math.abs(Math.sin(x * 0.005 + 1.1)) * 60;
     plutoRidgePoints.push({ x, my });
   }
@@ -1174,10 +1188,11 @@ function hwRimLight(g, W, yFn, G, alpha) {
 function hwBuildSky(W, H, G, rnd) {
   const { c, g } = hwLayerCanvas(W, H);
   const sky = g.createLinearGradient(0, -HW_PAD, 0, G.midY);
-  sky.addColorStop(0, '#04020a');
-  sky.addColorStop(0.42, '#110726');
-  sky.addColorStop(0.78, '#2a0e3e');
-  sky.addColorStop(1, '#5c1f3a');
+  const light = lightScheme.matches;
+  sky.addColorStop(0, light ? '#b69dd6' : '#04020a');
+  sky.addColorStop(0.42, light ? '#ffdbce' : '#110726');
+  sky.addColorStop(0.78, light ? '#ffcc9a' : '#2a0e3e');
+  sky.addColorStop(1, light ? '#c57c91' : '#5c1f3a');
   g.fillStyle = sky;
   g.fillRect(-HW_PAD, -HW_PAD, W + HW_PAD * 2, H + HW_PAD * 2);
 
@@ -1806,9 +1821,14 @@ function drawHalloweenScene() {
   ctx.drawImage(sp, Math.round(sx + sway - sp.width / 2), Math.round(sy));
 }
 
+// The Halloween sky is cached. Keep the existing geometry and animation state.
+lightScheme.addEventListener('change', () => {
+  if (hw.geo) hw.layers.sky = hwBuildSky(hw.w, hw.h, hw.geo, hwRng(31));
+});
+
 function applyAppearance() {
   const now = new Date();
-  const theme = resolveSeason(settingsTheme.value, now);
+  const theme = resolveSeason(now);
   const newYear = now.getFullYear() + (now.getMonth() === 11 ? 1 : 0);
   document.getElementById('new-year-title').textContent = theme === 'new-year' ? 'New Year ' + newYear : 'Upcoming packs';
   halloweenModeActive = theme === 'halloween';
@@ -1902,6 +1922,8 @@ function animate() {
     drawNewWorldScene();
   } else if (activeTheme === 'theme-pluto') {
     drawPlutoScene();
+  } else if (activeTheme === 'theme-knf') {
+    drawKnfScene(ctx, canvas.width, canvas.height, lightScheme.matches);
   }
   winterDecor.draw(ctx, canvas.width, canvas.height);
 }
@@ -2287,6 +2309,7 @@ function drawNewWorldScene() {
 // ============ PLUTO — REALISTIC MINECRAFT WORLDGEN + CREATE + SPACE ============
 function drawPlutoScene() {
   plutoTime += 0.01;
+  const light = lightScheme.matches;
   const W = canvas.width;
   const H = canvas.height;
   const horizonY = H * 0.58;
@@ -2294,10 +2317,10 @@ function drawPlutoScene() {
 
   // === 1. COSMIC SKY WITH DEEP SPACE NEBULA ===
   const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 30);
-  skyGrad.addColorStop(0, '#060411');
-  skyGrad.addColorStop(0.35, '#0e0824');
-  skyGrad.addColorStop(0.7, '#1b1038');
-  skyGrad.addColorStop(1, '#0c223a');
+  skyGrad.addColorStop(0, light ? '#91c3f3' : '#060411');
+  skyGrad.addColorStop(0.35, light ? '#c9e7ff' : '#0e0824');
+  skyGrad.addColorStop(0.7, light ? '#f1efff' : '#1b1038');
+  skyGrad.addColorStop(1, light ? '#ffe4d2' : '#0c223a');
   ctx.fillStyle = skyGrad;
   ctx.fillRect(0, 0, W, horizonY + 35);
 
@@ -2334,12 +2357,13 @@ function drawPlutoScene() {
   const halfSize = planetSize / 2;
 
   // Planet outer atmospheric square glow
-  const glowGrad = ctx.createRadialGradient(planetX, planetY, halfSize * 0.5, planetX, planetY, halfSize * 2.5);
+  const glowRadius = halfSize * 2.5;
+  const glowGrad = ctx.createRadialGradient(planetX, planetY, halfSize * 0.5, planetX, planetY, glowRadius);
   glowGrad.addColorStop(0, 'rgba(192, 132, 252, 0.35)');
   glowGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.14)');
   glowGrad.addColorStop(1, 'transparent');
   ctx.fillStyle = glowGrad;
-  ctx.fillRect(planetX - halfSize * 2, planetY - halfSize * 2, planetSize * 2, planetSize * 2);
+  ctx.fillRect(planetX - glowRadius, planetY - glowRadius, glowRadius * 2, glowRadius * 2);
 
   // --- BACK RINGS (Tilted band drawn BEHIND the square planet) ---
   ctx.save();
@@ -2355,7 +2379,7 @@ function drawPlutoScene() {
   ctx.beginPath();
   ctx.ellipse(0, 0, halfSize * 2.1, halfSize * 0.44, 0, Math.PI, Math.PI * 2);
   ctx.lineWidth = 10;
-  ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+  ctx.strokeStyle = light ? '#635caa88' : 'rgba(226, 232, 240, 0.35)';
   ctx.stroke();
   ctx.restore();
 
@@ -2417,7 +2441,7 @@ function drawPlutoScene() {
   ctx.beginPath();
   ctx.ellipse(0, 0, halfSize * 2.1, halfSize * 0.44, 0, 0, Math.PI);
   ctx.lineWidth = 10;
-  ctx.strokeStyle = 'rgba(226, 232, 240, 0.38)';
+  ctx.strokeStyle = light ? '#fffbf4b8' : 'rgba(226, 232, 240, 0.38)';
   ctx.stroke();
   // Outer front ring
   ctx.beginPath();
@@ -2433,7 +2457,7 @@ function drawPlutoScene() {
   updatePlutoCache(W, H, horizonY, groundY);
 
   // === 4. REALISTIC MINECRAFT MOUNTAINS (Back Layer - Snowy Jagged Peaks) ===
-  ctx.fillStyle = '#1e1b4b'; // Deep twilight mountain silhouette
+  ctx.fillStyle = light ? '#91a6d4' : '#1e1b4b';
   ctx.beginPath();
   ctx.moveTo(0, H);
   for (let i = 0; i < plutoMountainPoints.length; i++) {
@@ -2458,7 +2482,7 @@ function drawPlutoScene() {
   }
 
   // === 5. MID-LAYER RIDGE & PINE FORESTS ===
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = light ? '#577e9b' : '#0f172a';
   ctx.beginPath();
   ctx.moveTo(0, H);
   for (let i = 0; i < plutoRidgePoints.length; i++) {
@@ -2468,7 +2492,7 @@ function drawPlutoScene() {
   ctx.fill();
 
   // Distant pine tree silhouettes along ridge
-  ctx.fillStyle = '#090e17';
+  ctx.fillStyle = light ? '#416987' : '#090e17';
   for (let i = 0; i < plutoRidgePoints.length; i++) {
     const pt = plutoRidgePoints[i];
     ctx.fillRect(pt.x - 1, pt.my - 14, 3, 14);
@@ -2528,11 +2552,11 @@ function drawPlutoScene() {
   }
 
   // === 7. FOREGROUND GROUND & TERRAIN ===
-  ctx.fillStyle = '#38bdf8';
+  ctx.fillStyle = light ? '#fbfdff' : '#38bdf8';
   ctx.fillRect(0, groundY, W, 4);
-  ctx.fillStyle = '#1e293b';
+  ctx.fillStyle = light ? '#b1d4e5' : '#1e293b';
   ctx.fillRect(0, groundY + 4, W, 10);
-  ctx.fillStyle = '#0f172a';
+  ctx.fillStyle = light ? '#d3e4f4' : '#0f172a';
   ctx.fillRect(0, groundY + 14, W, H - groundY - 14);
 
   // Spruce Trees
@@ -2554,7 +2578,7 @@ function drawPlutoScene() {
 // Change Modpack Theme & View
 function switchModpack(packKey) {
   if (launcherState !== 'ready' && launcherState !== 'error') return;
-  if (!Object.hasOwn(packDetails, packKey)) packKey = 'pluto';
+  if (!Object.hasOwn(packDetails, packKey)) packKey = 'knf';
   if (activePack === packKey && document.body.classList.contains(activeTheme)) return; // Already active
   
   activePack = packKey;
@@ -2566,7 +2590,7 @@ function switchModpack(packKey) {
   initParticles();
   
   // CSS Transition
-  document.body.classList.remove(oldTheme || 'theme-pluto');
+  document.body.classList.remove(oldTheme || 'theme-knf');
   document.body.classList.add(activeTheme);
 
   // Update DOM details
@@ -2626,19 +2650,26 @@ async function checkServerStatus(packKey) {
         const motd = data.motd?.clean?.trim() || "";
         const m = motd.toLowerCase();
         
-        const serverPack = m.includes('pluto') || m.startsWith('p') ? 'pluto' : null;
+        serverPack = Object.keys(packDetails).find(key => m.includes(key)) || DEFAULT_SERVER_PACK;
 
         // Highlight the server's active pack in the sidebar
         document.querySelectorAll('.modpack-item').forEach(item => {
           item.classList.remove('server-active');
         });
-        if (serverPack) {
-          const activeItem = document.querySelector(`.modpack-item[data-pack="${serverPack}"]`);
-          if (activeItem) activeItem.classList.add('server-active');
-        }
+        const activeItem = document.querySelector(`.modpack-item[data-pack="${serverPack}"]`);
+        if (activeItem) activeItem.classList.add('server-active');
 
         // Sort the list based on server pack and last played time
-        sortModpacks(serverPack);
+        sortModpacks();
+
+        // Both packs share one server, so say so when it runs the other one.
+        if (serverPack !== packKey) {
+          serverStatusDot.className = 'status-dot offline';
+          serverStatusText.textContent = `Running ${packDetails[serverPack].title}`;
+          serverStatusText.title = '';
+          serverStatusText.style.cursor = 'default';
+          return;
+        }
 
         serverStatusDot.className = 'status-dot online';
         serverStatusText.textContent = `${data.players.online}/${data.players.max} Online`;
@@ -2775,8 +2806,7 @@ async function loadSettings() {
     settingsGpu.checked = settings.forceDiscreteGpu !== false;
   }
   
-  settingsTheme.value = settings.launcherTheme || 'auto';
-  if (!settingsTheme.value) settingsTheme.value = 'auto';
+  selectColorMode(settings.colorMode);
   settingsSnow.checked = settings.snowfall !== false;
   applyAppearance();
 
@@ -2798,7 +2828,7 @@ async function saveSettingsData() {
     selectedPack: activePack,
     mockMode: settingsMock.checked,
     forceDiscreteGpu: settingsGpu ? settingsGpu.checked : true,
-    launcherTheme: settingsTheme.value,
+    colorMode: configSettings.colorMode || 'system',
     snowfall: settingsSnow.checked,
     addons: configSettings.addons || {}
   };
@@ -2933,26 +2963,34 @@ window.api.onLauncherRaised(() => {
   clearTimeout(hideTimeout);
   document.body.classList.remove('fade-out');
 });
-// Store the selected policy, never the result of today's calendar lookup.
-for (const control of [settingsTheme, settingsSnow]) {
-  control.addEventListener('change', async () => {
-    const previous = configSettings;
-    const next = { ...previous, launcherTheme: settingsTheme.value, snowfall: settingsSnow.checked };
-    configSettings = next;
-    applyAppearance();
-    try {
-      const result = await window.api.saveSettings(next);
-      if (!result.success) throw new Error(result.error);
-    } catch (error) {
-      if (configSettings !== next) return;
-      configSettings = previous;
-      settingsTheme.value = previous.launcherTheme || 'auto';
-      settingsSnow.checked = previous.snowfall !== false;
-      applyAppearance();
-      showCustomAlert('Could not save the theme. ' + error.message, 'error');
-    }
-  });
+function selectColorMode(mode) {
+  const radio = colorModes.find(input => input.value === mode) || colorModes[0];
+  radio.checked = true;
 }
+
+// Save just the appearance preference without applying unrelated form edits.
+async function saveAppearance(change) {
+  const previous = configSettings;
+  const next = { ...previous, ...change };
+  configSettings = next;
+  if ('snowfall' in change) applyAppearance();
+  try {
+    const result = await window.api.saveSettings(next);
+    if (!result.success) throw new Error(result.error);
+  } catch (error) {
+    if (configSettings !== next) return;
+    configSettings = previous;
+    selectColorMode(previous.colorMode);
+    settingsSnow.checked = previous.snowfall !== false;
+    applyAppearance();
+    showCustomAlert('Could not save appearance settings. ' + error.message, 'error');
+  }
+}
+
+for (const radio of colorModes) {
+  radio.addEventListener('change', () => saveAppearance({ colorMode: radio.value }));
+}
+settingsSnow.addEventListener('change', () => saveAppearance({ snowfall: settingsSnow.checked }));
 
 settingsResetBtn.addEventListener('click', async () => {
   if (await showCustomConfirm('Are you sure you want to reset all launcher settings to default?', 'Reset Settings', 'warning', 'Reset')) {
@@ -2987,7 +3025,7 @@ function openPackSettings(packKey) {
   const isOptiFine = details && (details.loader || '').toLowerCase().includes('optifine');
   
   // Fast initial detection for built-in shaders (e.g. Pluto or OptiFine)
-  let hasBuiltinShaders = isOptiFine || packKey === 'pluto';
+  let hasBuiltinShaders = isOptiFine || details?.builtinShaders === true;
 
   if (packShadersBuiltinBadge) {
     packShadersBuiltinBadge.style.display = hasBuiltinShaders ? 'inline-block' : 'none';
@@ -3531,7 +3569,7 @@ if (packSettingsSave) {
     if (editingPackSettings) {
       if (!configSettings.addons) configSettings.addons = {};
       configSettings.addons[editingPackSettings] = {
-        shaders: editingPackSettings === 'pluto' ? false : packSettingsShaders.checked
+        shaders: packDetails[editingPackSettings].builtinShaders ? false : packSettingsShaders.checked
       };
       
       const settings = { ...configSettings, selectedPack: activePack };
@@ -4121,12 +4159,12 @@ async function initApp() {
   // Sort modpacks based on last played initially
   sortModpacks();
 
-  // Load saved pack or default to pluto
+  // Load saved pack or the default one
   switchModpack(configSettings.selectedPack);
 }
 
 // Sort modpacks in the UI
-function sortModpacks(activeServerPack = null) {
+function sortModpacks() {
   const listContainer = document.querySelector('.modpack-list');
   if (!listContainer) return;
   const items = Array.from(listContainer.querySelectorAll('.modpack-item'));
@@ -4136,10 +4174,8 @@ function sortModpacks(activeServerPack = null) {
     const packB = b.dataset.pack;
 
     // Priority 1: Currently running on server
-    if (activeServerPack) {
-      if (packA === activeServerPack) return -1;
-      if (packB === activeServerPack) return 1;
-    }
+    if (packA === serverPack) return -1;
+    if (packB === serverPack) return 1;
     
     // Priority 2: Recently launched
     const timeA = parseInt(localStorage.getItem('lastPlayed_' + packA) || '0', 10);

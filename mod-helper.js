@@ -402,7 +402,11 @@ function checkModpackIntegrity(instanceDir) {
   return { intact: true, missingCount: 0, totalModsCount: jarFiles.length };
 }
 
+// Packs that ship Iris themselves. The launcher must never add or delete it there.
+const PACKS_WITH_SHADERS = new Set(['pluto', 'knf']);
+
 module.exports = {
+  PACKS_WITH_SHADERS,
   getJarModInfo,
   scanModsDirectory,
   hasModId,

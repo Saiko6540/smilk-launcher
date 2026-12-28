@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
   <style>
+    :root { color-scheme: light dark; }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'JetBrains Mono', 'Courier New', monospace;
@@ -166,6 +167,25 @@
     .winter .log-line.system, .winter .info-badge { color: #8ee4d6; }
     .winter .log-line.error, .winter .error-badge { color: #ff8f98; }
     .winter .filter-badge.active { border-color: #ffe09b; color: #ffe09b; background: #ffd48117; }
+    @media (prefers-color-scheme: light) {
+      :root body { --toolbar: #f5f5fc; --key: #6337a6; background: white; color: #25364b; }
+      :root body.winter { --toolbar: #f0faf8; --key: #086557; }
+      :root .title-bar, :root .toolbar { background: var(--toolbar); border-color: #d6dfe6; }
+      :root .title-bar-text, .title-bar-controls button { color: #324356; }
+      .winter .title-bar-text::after { color: #88530b; }
+      .title-bar-controls button:hover, .toolbar button:hover { background: #10204514; color: var(--key); }
+      .toolbar button { color: var(--key); background: white; border-color: #ced6e1; }
+      :root .log-count, :root .log-line .timestamp, .log-line.debug { color: #546475; }
+      :root .log-area { background: white; }
+      .log-area::-webkit-scrollbar-thumb { background: #c3d1d9; }
+      .log-line:hover { background: var(--toolbar); }
+      .log-line.info { color: #25364b; }
+      :root .log-line.system, :root .filter-badge { color: var(--key); }
+      :root .log-line.error, :root .filter-badge.error-badge { color: #a41d38; }
+      :root .log-line.warn, :root .filter-badge.warn-badge { color: #874600; }
+      :root .filter-badge { background: white; border-color: #c6d1dc; }
+      :root .filter-badge.active { background: var(--key); color: white; border-color: var(--key); }
+    }
   </style>
 </head>
 <body>

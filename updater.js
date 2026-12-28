@@ -4,7 +4,20 @@ const http = require('http');
 const https = require('https');
 const crypto = require('crypto');
 const AdmZip = require('adm-zip');
-const { hasModId, scanModsDirectory, getFileSha1, checkModpackIntegrity } = require('./mod-helper');
+const { PACKS_WITH_SHADERS, hasModId, scanModsDirectory, getFileSha1, checkModpackIntegrity } = require('./mod-helper');
+
+// Personal files that end up in a pack when it is exported together with the
+// author's game. A new player often has a world with the same name, so
+// installing these would overwrite it.
+const PERSONAL_DIRS = /^(saves|screenshots|logs|crash-reports|debug|downloads|backups|xaero|xaerowaypoints[^/]*|\.mixin\.out|dynamic-(data|resource)-pack-cache)(\/|$)/i;
+const PERSONAL_FILES = /^(command_history\.txt|usercache\.json|usernamecache\.json|servers\.dat_old)$/i;
+
+// Path inside the game folder of a file bundled in the pack, or null if it is not to be installed.
+function getOverridePath(entryName) {
+  const match = entryName.replace(/\\/g, '/').match(/^(?:client-)?overrides\/(.+)$/);
+  if (!match || PERSONAL_DIRS.test(match[1]) || PERSONAL_FILES.test(match[1])) return null;
+  return match[1];
+}
 
 /**
  * Helper to download a file with progress tracking, redirect following, and robust error handling
@@ -496,7 +509,7 @@ async function checkAndInstallUpdate(packKey, configUrl, instanceDir, sendProgre
       fs.mkdirSync(modsDir, { recursive: true });
 
       // Check if pack has built-in Iris or Oculus
-      const hasBuiltinShaders = packKey === 'pluto' || hasModId(modsDir, 'iris') || hasModId(modsDir, 'oculus');
+      const hasBuiltinShaders = PACKS_WITH_SHADERS.has(packKey) || hasModId(modsDir, 'iris') || hasModId(modsDir, 'oculus');
 
       if (hasBuiltinShaders) {
         console.log(`Incremental shaders update for ${packKey} (built-in shaders detected). Toggling shaders to: ${targetShaders}`);
@@ -660,7 +673,7 @@ async function checkAndInstallUpdate(packKey, configUrl, instanceDir, sendProgre
     return (p.includes('iris') || p.includes('oculus')) && p.endsWith('.jar') && !p.includes('compat');
   });
 
-  const hasBuiltinShaders = packKey === 'pluto' || hasIrisOnDisk || hasOculusOnDisk || hasShaderInIncoming;
+  const hasBuiltinShaders = PACKS_WITH_SHADERS.has(packKey) || hasIrisOnDisk || hasOculusOnDisk || hasShaderInIncoming;
 
   if (targetShaders && !hasBuiltinShaders) {
     const mcVersion = remoteConfig.minecraft || indexJson.dependencies.minecraft;
@@ -718,6 +731,11 @@ async function checkAndInstallUpdate(packKey, configUrl, instanceDir, sendProgre
 
   // Set of normalized relative paths in the new modpack version
   const newRelativePaths = new Set(filesToDownload.map(f => f.path.replace(/\\/g, '/')));
+  // Mods bundled in the archive are managed too, or an update would leave the old version next to the new one.
+  for (const entry of zip.getEntries()) {
+    const overridePath = getOverridePath(entry.entryName);
+    if (overridePath && /^mods\/[^/]+\.jar$/i.test(overridePath)) newRelativePaths.add(overridePath);
+  }
 
   // Remove ONLY previously-managed files that are no longer part of the new version
   for (const oldRelPath of oldManagedFiles) {
@@ -783,21 +801,9 @@ async function checkAndInstallUpdate(packKey, configUrl, instanceDir, sendProgre
   sendProgress({ status: 'overrides', message: 'Installing configuration and overrides...' });
   const zipEntries = zip.getEntries();
   for (const entry of zipEntries) {
-    const entryName = entry.entryName;
-    
-    // Check for overrides folders
-    let isOverride = false;
-    let targetRelativePath = '';
-    
-    if (entryName.startsWith('overrides/')) {
-      isOverride = true;
-      targetRelativePath = entryName.substring('overrides/'.length);
-    } else if (entryName.startsWith('client-overrides/')) {
-      isOverride = true;
-      targetRelativePath = entryName.substring('client-overrides/'.length);
-    }
+    const targetRelativePath = getOverridePath(entry.entryName);
 
-    if (isOverride && targetRelativePath) {
+    if (targetRelativePath) {
       const destPath = path.join(instanceDir, targetRelativePath);
       if (entry.isDirectory) {
         fs.mkdirSync(destPath, { recursive: true });

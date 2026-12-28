@@ -8,12 +8,13 @@
   <link rel="icon" href="icon.png">
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="winter.css">
+  <link rel="stylesheet" href="appearance.css">
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
-<body class="theme-pluto" hidden>
+<body class="theme-knf" hidden>
   <!-- Animated Background Canvas -->
   <canvas id="animation-canvas"></canvas>
   <div class="backdrop-glow"></div>
@@ -103,7 +104,28 @@
       </div>
 
       <nav class="modpack-list">
-        <div class="modpack-item active server-active" data-pack="pluto">
+        <div class="modpack-item active server-active" data-pack="knf">
+          <div class="modpack-icon"><span>🛩️</span>
+            <svg class="winter-only" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
+              <path fill="#e8c990" d="M8 5h14v2h4v2h2v6h-2v2h-4v2H8v-2H4v-2H2V9h2V7h4z"/>
+              <path fill="#f6e3bd" d="M8 5h14v2H8zM4 7h8v2H4z"/>
+              <path fill="#d9573f" d="M9 5h4v14H9zm9 0h4v14h-4zm8 3h4v2h-2v4h2v2h-4z"/>
+              <path fill="#e2a143" d="M9 19h2v3H9zm10 0h2v3h-2zM7 22h16v1H7z"/>
+              <path fill="#7a4b2a" d="M7 23h16v5H9v-1H7z"/>
+              <path fill="#ffe39a" d="M10 24h2v2h-2zm4 0h2v2h-2zm4 0h2v2h-2z"/>
+              <path fill="#d9e6e8" d="M25 21h1v8h-1z"/>
+            </svg>
+          </div>
+          <div class="modpack-info">
+            <span class="modpack-name">Create KNF</span>
+            <span class="modpack-meta">1.21.1 • NeoForge</span>
+          </div>
+          <button class="pack-settings-btn" title="Modpack Settings">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+        </div>
+
+        <div class="modpack-item" data-pack="pluto">
           <div class="modpack-icon"><span>🪐</span>
             <svg class="winter-only" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
               <path fill="#8a72d6" d="M11 6h10v2h3v3h2v10h-2v3h-3v2H11v-2H8v-3H6V11h2V8h3z"/>
@@ -140,10 +162,6 @@
             <svg aria-hidden="true"><use href="#wrapped-gift"/></svg>
             <div>Mystery pack 02<span>Coming soon</span></div>
           </div>
-          <div class="gift-pack mint">
-            <svg aria-hidden="true"><use href="#wrapped-gift"/></svg>
-            <div>Mystery pack 03<span>Coming soon</span></div>
-          </div>
         </section>
       </nav>
       <canvas id="winter-village" class="winter-only" width="264" height="84" aria-hidden="true"></canvas>
@@ -167,9 +185,9 @@
         <div class="pack-header-badges">
           <div class="pack-badge">SELECTED MODPACK</div>
         </div>
-        <h1 id="pack-title" class="pack-title">Pluto</h1>
+        <h1 id="pack-title" class="pack-title">Create KNF</h1>
         <p id="pack-description" class="pack-description">
-          Build automated factories with Create, explore new terrain and take your next adventure into space.
+          Build airships, planes and walking machines that obey real physics. Fly them over flowing rivers, through storms and into the cold.
         </p>
 
         <div class="pack-stats">
@@ -179,7 +197,7 @@
           </div>
           <div class="stat-pill">
             <span class="stat-label">Loader</span>
-            <span id="stat-loader" class="stat-value">NeoForge-21.1.257</span>
+            <span id="stat-loader" class="stat-value">NeoForge-21.1.269</span>
           </div>
           <div class="stat-pill" id="stat-pill-installed-version">
             <span class="stat-label">Installed Version</span>
@@ -226,7 +244,7 @@
 
         <div class="launcher-info">
           <span class="info-label off" id="mode-badge">Production</span>
-          <span class="info-version" id="launcher-version-display">Launcher v1.3.0</span>
+          <span class="info-version" id="launcher-version-display">Launcher v1.3.1</span>
           <span class="info-author">by saiko</span>
         </div>
       </footer>
@@ -242,17 +260,22 @@
       </div>
       
       <div class="modal-body">
-        <div class="form-group row-group appearance-row">
-          <div>
-            <label for="settings-theme">Launcher theme</label>
-            <span class="form-tip">New Year from Dec 1 to Jan 14. Halloween from Oct 15 to Nov 5.</span>
+        <div class="color-setting">
+          <span id="color-mode-label">Color theme</span>
+          <div class="color-modes" role="radiogroup" aria-labelledby="color-mode-label">
+            <label>
+              <input type="radio" name="color-mode" value="system" checked>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>System</span>
+            </label>
+            <label>
+              <input type="radio" name="color-mode" value="light">
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>Light</span>
+            </label>
+            <label>
+              <input type="radio" name="color-mode" value="dark">
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></svg>Dark</span>
+            </label>
           </div>
-          <select id="settings-theme">
-            <option value="auto">Automatic</option>
-            <option value="new-year">New Year</option>
-            <option value="classic">Classic</option>
-            <option value="halloween">Halloween</option>
-          </select>
         </div>
         <div class="form-group row-group winter-only snowfall-row">
           <div>
@@ -648,6 +671,7 @@
   <script src="season.js"></script>
   <script src="santa.js"></script>
   <script src="winter.js"></script>
+  <script src="scene-knf.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

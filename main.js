@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, dialog, shell, screen, systemPreferences } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, screen, systemPreferences, nativeTheme } = require('electron');
 
 // Only one launcher may run. Asking for the lock also tells the running copy to
 // come forward. This stays first, so a second copy never touches the log or settings.
@@ -11,7 +11,7 @@ const path = require('path');
 const fs = require('fs');
 const { checkAndInstallUpdate, resolveGitHubBranchModpack } = require('./updater');
 const { launchMinecraft, repairProfile } = require('./launcher');
-const { getPackBuiltinModsInfo, checkModpackIntegrity } = require('./mod-helper');
+const { PACKS_WITH_SHADERS, getPackBuiltinModsInfo, checkModpackIntegrity } = require('./mod-helper');
 const { autoUpdater } = require('electron-updater');
 const DiscordRPC = require('discord-rpc');
 const { resolveSeason } = require('./season');
@@ -36,14 +36,6 @@ function initDiscordRPC() {
   rpc.login({ clientId }).catch(e => console.error('Discord RPC failed:', e.message));
 }
 
-function currentSeason() {
-  try {
-    return resolveSeason(JSON.parse(fs.readFileSync(settingsPath, 'utf8')).launcherTheme);
-  } catch {
-    return resolveSeason();
-  }
-}
-
 function syncSeason(theme) {
   if (consoleWindow && !consoleWindow.isDestroyed()) {
     consoleWindow.webContents.send('console-winter', theme === 'new-year');
@@ -51,7 +43,7 @@ function syncSeason(theme) {
   if (lastActivity && activitySeason !== theme) setDiscordActivity(lastActivity, theme);
 }
 
-function setDiscordActivity(data, season = currentSeason()) {
+function setDiscordActivity(data, season = resolveSeason()) {
   if (!rpc) return;
   try {
     lastActivity = data;
@@ -93,10 +85,10 @@ const defaultSettings = {
   ramGb: 12,
   javaPath: '',
   jvmArgs: '-XX:+UseG1GC -XX:+UnlockExperimentalVMOptions -XX:MaxGCPauseMillis=100 -XX:+DisableExplicitGC',
-  selectedPack: 'pluto',
+  selectedPack: 'knf',
   mockMode: false, // Disabled by default for normal production play
   forceDiscreteGpu: true, // Forces discrete/dedicated GPU on Linux (PRIME) & Windows (DirectX UserGpuPreferences)
-  launcherTheme: 'auto',
+  colorMode: 'system',
   snowfall: true,
   addons: {}
 };
@@ -106,13 +98,25 @@ const modpacks = {
   pluto: {
     name: 'Pluto',
     mcVersion: '1.21.1',
-    loader: 'neoforge-21.1.257',
+    loader: 'neoforge-21.1.264',
     configUrl: 'https://github.com/ddidif/submarinemilkkk/tree/Pluto',
     mockConfig: {
       version: '1.8.1',
       minecraft: '1.21.1',
-      loader: 'neoforge-21.1.257',
+      loader: 'neoforge-21.1.264',
       mrpack_url: 'mock://pluto/pack.mrpack'
+    }
+  },
+  knf: {
+    name: 'Create KNF',
+    mcVersion: '1.21.1',
+    loader: 'neoforge-21.1.269',
+    configUrl: 'https://github.com/ddidif/submarinemilkkk/tree/knf',
+    mockConfig: {
+      version: '1.1',
+      minecraft: '1.21.1',
+      loader: 'neoforge-21.1.269',
+      mrpack_url: 'mock://knf/pack.mrpack'
     }
   }
 };
@@ -150,7 +154,7 @@ function prepareIntro(win) {
   try {
     const shownFile = path.join(userDataPath, 'intro.json');
     const play = shouldPlayIntro({
-      season: currentSeason(),
+      season: resolveSeason(),
       lastShown: readLastShown(shownFile),
       platform: process.platform,
       reducedMotion: systemPreferences.getAnimationSettings().prefersReducedMotion,
@@ -261,7 +265,7 @@ function createConsoleWindow() {
 
   // Send buffered logs
   consoleWindow.webContents.on('did-finish-load', () => {
-    syncSeason(currentSeason());
+    syncSeason(resolveSeason());
     logBuffer.forEach(entry => {
       if (consoleWindow && !consoleWindow.isDestroyed()) {
         consoleWindow.webContents.send('console-log', entry);
@@ -303,6 +307,9 @@ function log(level, message) {
 }
 
 app.whenReady().then(() => {
+  // Set the scheme before any window or intro snapshot is created.
+  nativeTheme.themeSource = readSettings().colorMode;
+
   // Run in the main process so background tabs and a sleeping PC do not miss a change.
   let previousDate = new Date().toDateString();
   const refreshCalendar = () => {
@@ -310,7 +317,7 @@ app.whenReady().then(() => {
     if (date === previousDate) return;
     previousDate = date;
     mainWindow?.webContents.send('calendar-changed');
-    syncSeason(currentSeason());
+    syncSeason(resolveSeason());
   };
   setInterval(refreshCalendar, 30000).unref();
   require('electron').powerMonitor.on('resume', refreshCalendar);
@@ -380,10 +387,11 @@ ipcMain.handle('install-app-update', () => {
   autoUpdater.quitAndInstall(false, true);
 });
 
-// Load Settings IPC
-ipcMain.handle('load-settings', () => {
-  const os = require('os');
-  const totalMemGb = Math.floor(os.totalmem() / (1024 * 1024 * 1024));
+function normalizeColorMode(mode) {
+  return mode === 'light' || mode === 'dark' ? mode : 'system';
+}
+
+function readSettings() {
   let loadedSettings = { ...defaultSettings };
 
   if (fs.existsSync(settingsPath)) {
@@ -401,14 +409,22 @@ ipcMain.handle('load-settings', () => {
     loadedSettings.selectedPack = defaultSettings.selectedPack;
   }
 
-  return { settings: loadedSettings, systemMemoryGb: totalMemGb };
-});
+  loadedSettings.colorMode = normalizeColorMode(loadedSettings.colorMode);
+  delete loadedSettings.launcherTheme;
+  return loadedSettings;
+}
+
+ipcMain.handle('load-settings', () => ({
+  settings: readSettings(),
+  systemMemoryGb: Math.floor(require('os').totalmem() / (1024 ** 3))
+}));
 
 // Save Settings IPC
 ipcMain.handle('save-settings', (event, settings) => {
   try {
+    settings.colorMode = normalizeColorMode(settings.colorMode);
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2), 'utf8');
-    syncSeason(resolveSeason(settings.launcherTheme));
+    if (nativeTheme.themeSource !== settings.colorMode) nativeTheme.themeSource = settings.colorMode;
     return { success: true };
   } catch (e) {
     console.error('Error saving settings:', e);
@@ -422,7 +438,7 @@ ipcMain.handle('reset-settings', () => {
     if (fs.existsSync(settingsPath)) {
       fs.unlinkSync(settingsPath);
     }
-    syncSeason(resolveSeason(defaultSettings.launcherTheme));
+    nativeTheme.themeSource = defaultSettings.colorMode;
     const os = require('os');
     const totalMemGb = Math.floor(os.totalmem() / (1024 * 1024 * 1024));
     return { success: true, settings: defaultSettings, systemMemoryGb: totalMemGb };
@@ -454,8 +470,8 @@ ipcMain.handle('reset-pack-settings', (event, packKey) => {
     if (fs.existsSync(optionsPath)) fs.unlinkSync(optionsPath);
     if (fs.existsSync(legacyOptionsPath)) fs.unlinkSync(legacyOptionsPath);
     
-    // Reset shaders state in instance files and delete shader mods (skip Pluto because Iris is native to the modpack)
-    if (packKey !== 'pluto') {
+    // Reset shaders state in instance files and delete shader mods (skip packs that ship Iris themselves)
+    if (!PACKS_WITH_SHADERS.has(packKey)) {
       const modsDir = path.join(packDir, 'mods');
       if (fs.existsSync(modsDir)) {
         const files = fs.readdirSync(modsDir);

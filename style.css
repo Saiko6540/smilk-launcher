@@ -45,6 +45,26 @@ body.theme-pluto {
   --border-color: rgba(192, 132, 252, 0.25);
 }
 
+body.theme-knf {
+  --primary: #2dd4bf;
+  --primary-rgb: 45, 212, 191;
+  --accent: #f0a94c;
+  --accent-rgb: 240, 169, 76;
+  --bg-gradient: linear-gradient(135deg, #071a2b 0%, #0d3346 50%, #133f38 100%);
+  --glow: 0 0 25px rgba(45, 212, 191, 0.4);
+  --card-bg: rgba(8, 32, 40, 0.65);
+  --border-color: rgba(45, 212, 191, 0.25);
+}
+
+body.theme-knf .backdrop-glow {
+  background: radial-gradient(circle at 70% 25%, rgba(240, 169, 76, 0.25) 0%, rgba(45, 212, 191, 0.18) 45%, transparent 70%);
+}
+
+/* Leaves room for the airship. */
+:root body.theme-knf .dashboard .pack-description {
+  max-width: min(100%, 390px);
+}
+
 body.theme-pluto .backdrop-glow {
   background: radial-gradient(circle at 65% 25%, rgba(192, 132, 252, 0.35) 0%, rgba(56, 189, 248, 0.2) 45%, transparent 70%);
 }
