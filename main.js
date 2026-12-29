@@ -36,10 +36,16 @@ function initDiscordRPC() {
   rpc.login({ clientId }).catch(e => console.error('Discord RPC failed:', e.message));
 }
 
-function syncSeason(theme) {
+let bellaSelected = false;
+
+function syncConsoleAppearance(season) {
   if (consoleWindow && !consoleWindow.isDestroyed()) {
-    consoleWindow.webContents.send('console-winter', theme === 'new-year');
+    consoleWindow.webContents.send('console-appearance', { winter: season === 'new-year', bella: bellaSelected });
   }
+}
+
+function syncSeason(theme) {
+  syncConsoleAppearance(theme);
   if (lastActivity && activitySeason !== theme) setDiscordActivity(lastActivity, theme);
 }
 
@@ -308,7 +314,7 @@ function log(level, message) {
 
 app.whenReady().then(() => {
   // Set the scheme before any window or intro snapshot is created.
-  nativeTheme.themeSource = readSettings().colorMode;
+  applyColorMode(readSettings().colorMode);
 
   // Run in the main process so background tabs and a sleeping PC do not miss a change.
   let previousDate = new Date().toDateString();
@@ -388,7 +394,18 @@ ipcMain.handle('install-app-update', () => {
 });
 
 function normalizeColorMode(mode) {
-  return mode === 'light' || mode === 'dark' ? mode : 'system';
+  return ['light', 'dark', 'bella'].includes(mode) ? mode : 'system';
+}
+
+function applyColorMode(mode) {
+  // Electron only accepts system, light or dark. Keep the artwork choice in settings.
+  const bella = mode === 'bella';
+  const source = bella ? 'dark' : mode;
+  if (nativeTheme.themeSource !== source) nativeTheme.themeSource = source;
+  if (bellaSelected !== bella) {
+    bellaSelected = bella;
+    syncConsoleAppearance(resolveSeason());
+  }
 }
 
 function readSettings() {
@@ -424,7 +441,7 @@ ipcMain.handle('save-settings', (event, settings) => {
   try {
     settings.colorMode = normalizeColorMode(settings.colorMode);
     fs.writeFileSync(settingsPath, JSON.stringify(settings, null, 2), 'utf8');
-    if (nativeTheme.themeSource !== settings.colorMode) nativeTheme.themeSource = settings.colorMode;
+    applyColorMode(settings.colorMode);
     return { success: true };
   } catch (e) {
     console.error('Error saving settings:', e);
@@ -438,7 +455,7 @@ ipcMain.handle('reset-settings', () => {
     if (fs.existsSync(settingsPath)) {
       fs.unlinkSync(settingsPath);
     }
-    nativeTheme.themeSource = defaultSettings.colorMode;
+    applyColorMode(defaultSettings.colorMode);
     const os = require('os');
     const totalMemGb = Math.floor(os.totalmem() / (1024 * 1024 * 1024));
     return { success: true, settings: defaultSettings, systemMemoryGb: totalMemGb };

@@ -61,6 +61,8 @@ const settingsArgs = document.getElementById('settings-args');
 const settingsMock = document.getElementById('settings-mock');
 const settingsGpu = document.getElementById('settings-gpu');
 const settingsSnow = document.getElementById('settings-snow');
+const bellaArtwork = document.getElementById('bella-art');
+const bellaPortrait = createBellaMotion(bellaArtwork, document.getElementById('bella-motion'));
 const colorModes = Array.from(document.querySelectorAll('input[name="color-mode"]'));
 const lightScheme = window.matchMedia('(prefers-color-scheme: light)');
 const settingsSaveBtn = document.getElementById('settings-save');
@@ -219,6 +221,7 @@ let plutoTime = 0;
 
 // Halloween seasonal theme (scene state lives in `hw`, see the Halloween section)
 let halloweenModeActive = false;
+let bellaModeActive = false;
 
 let plutoCachedW = 0;
 let plutoCachedH = 0;
@@ -1829,12 +1832,18 @@ lightScheme.addEventListener('change', () => {
 function applyAppearance() {
   const now = new Date();
   const theme = resolveSeason(now);
+  bellaModeActive = configSettings.colorMode === 'bella';
+  document.body.classList.toggle('bella', bellaModeActive);
+  document.body.dataset.season = theme;
+  if (bellaModeActive && !bellaArtwork.src) bellaArtwork.src = 'lohen-bella.png';
+  if (!bellaModeActive) bellaPortrait.stop();
+  canvas.hidden = bellaModeActive && theme !== 'new-year';
   const newYear = now.getFullYear() + (now.getMonth() === 11 ? 1 : 0);
   document.getElementById('new-year-title').textContent = theme === 'new-year' ? 'New Year ' + newYear : 'Upcoming packs';
-  halloweenModeActive = theme === 'halloween';
+  halloweenModeActive = !bellaModeActive && theme === 'halloween';
   document.body.classList.toggle('halloween-mode', halloweenModeActive);
   if (halloweenModeActive && !hw.geo) initHalloweenScene();
-  winterDecor.configure(theme === 'new-year', settingsSnow.checked);
+  winterDecor.configure(theme === 'new-year', settingsSnow.checked, !bellaModeActive);
 }
 
 // Generate Particles
@@ -1909,9 +1918,15 @@ function animate() {
     return;
   }
 
+  // The portrait also runs outside winter, when the seasonal canvas is hidden.
+  if (bellaModeActive) bellaPortrait.tick(performance.now());
+  if (canvas.hidden) return;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (!bellaModeActive) drawBackgroundScene();
+  winterDecor.draw(ctx, canvas.width, canvas.height);
+}
 
-  // Halloween replaces the pack scene entirely rather than layering on top of it
+function drawBackgroundScene() {
   if (halloweenModeActive) {
     drawHalloweenScene();
   } else if (activeTheme === 'theme-stranded') {
@@ -1925,7 +1940,6 @@ function animate() {
   } else if (activeTheme === 'theme-knf') {
     drawKnfScene(ctx, canvas.width, canvas.height, lightScheme.matches);
   }
-  winterDecor.draw(ctx, canvas.width, canvas.height);
 }
 
 // ============ STRANDED AT SEA — FULL OCEAN SCENE ============
@@ -2973,7 +2987,7 @@ async function saveAppearance(change) {
   const previous = configSettings;
   const next = { ...previous, ...change };
   configSettings = next;
-  if ('snowfall' in change) applyAppearance();
+  applyAppearance();
   try {
     const result = await window.api.saveSettings(next);
     if (!result.success) throw new Error(result.error);
@@ -2996,8 +3010,8 @@ settingsResetBtn.addEventListener('click', async () => {
   if (await showCustomConfirm('Are you sure you want to reset all launcher settings to default?', 'Reset Settings', 'warning', 'Reset')) {
     const res = await window.api.resetSettings();
     if (res.success) {
+      await loadSettings();
       await showCustomAlert('Settings reset successfully!', 'success', 'Success');
-      loadSettings(); // Reload defaults into UI
     } else {
       await showCustomAlert('Failed to reset settings: ' + res.error, 'error', 'Error');
     }
@@ -4143,6 +4157,9 @@ async function initApp() {
 
   // Apply the saved theme before the first layout, including for returning players.
   await loadSettings();
+  if (bellaModeActive) {
+    await bellaArtwork.decode().catch(error => console.warn('Artwork unavailable:', error));
+  }
 
   // Get and display app version
   try {

@@ -186,6 +186,15 @@
       :root .filter-badge { background: white; border-color: #c6d1dc; }
       :root .filter-badge.active { background: var(--key); color: white; border-color: var(--key); }
     }
+    body.bella { color-scheme: dark; background: #0d162e; color: #edf6ff; }
+    .bella .title-bar { background: #101d39; border-color: #dabe8552; }
+    .bella .title-bar-text::after { content: "✦  Lohen · Special for Bella"; color: #f3daab; }
+    .bella .toolbar { background: linear-gradient(115deg,#1c3256,#152548); border-color: #9ae1d54a; }
+    .bella .log-area { background: linear-gradient(#233a615e, transparent 120px); }
+    .bella .log-count, .bella .log-line .timestamp, .bella .log-line.debug { color: #a7bedb; }
+    .bella .log-line.system, .bella .info-badge { color: #9ae1d5; }
+    .bella .log-line.error, .bella .error-badge { color: #ff99ac; }
+    .bella .filter-badge.active { border-color: #f3daab; color: #f3daab; background: #dabe8517; }
   </style>
 </head>
 <body>
@@ -215,7 +224,10 @@
 
   <script>
     const logArea = document.getElementById('log-area');
-    window.consoleApi.onWinter(enabled => document.body.classList.toggle('winter', enabled));
+    window.consoleApi.onAppearance(({ winter, bella }) => {
+      document.body.classList.toggle('winter', winter && !bella);
+      document.body.classList.toggle('bella', bella);
+    });
     const logCount = document.getElementById('log-count');
     let totalLogs = 0;
     let activeFilter = 'all';

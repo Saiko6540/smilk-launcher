@@ -9,18 +9,31 @@
   <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="winter.css">
   <link rel="stylesheet" href="appearance.css">
+  <link rel="stylesheet" href="bella.css">
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </head>
 <body class="theme-knf" hidden>
+  <div class="bella-only bella-scene" aria-hidden="true">
+    <img id="bella-art" alt="">
+    <canvas id="bella-motion" hidden></canvas>
+  </div>
   <!-- Animated Background Canvas -->
   <canvas id="animation-canvas"></canvas>
   <div class="backdrop-glow"></div>
 
   <!-- Pixel jack-o'-lantern (16x16), reused by the logo and title-bar badge -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <!-- Twin ice lances, wings and a garnet star for Lohen. -->
+    <symbol id="lohen-crest" viewBox="0 0 52 52">
+      <path fill="#dcedff" d="m22 33-9-15L12 1l10 13 3 14zm8 0 9-15 1-17-10 13-3 14z"/>
+      <path fill="#85dacd" d="m12 1 10 13 3 14zm28 0-10 13-3 14z"/>
+      <path fill="#ebcf98" d="M1 18l15 8 5 9L6 25zm5 11 15 9-9-2zm45-11-15 8-5 9 15-10zm-5 11-15 9 9-2zM26 24l4 10 8 3-8 3-4 11-4-11-8-3 8-3z"/>
+      <path fill="#b83360" d="m26 30 3 7-3 7-3-7z"/>
+      <path fill="#ffb4c3" d="m26 30 3 7h-3z"/>
+    </symbol>
     <symbol id="pixel-pumpkin" viewBox="0 0 16 16" shape-rendering="crispEdges">
       <rect x="7" y="0" width="2" height="3" fill="#4d7c0f"/>
       <rect x="9" y="1" width="2" height="1" fill="#65a30d"/>
@@ -65,6 +78,7 @@
     <div class="title-bar-drag-area">
       <img src="icon.png" class="title-logo-img" alt="logo">
       <span class="title-text">smilk</span>
+      <span class="bella-only bella-edition">✦ &nbsp; Genshin Impact · Lohen</span>
       <span class="winter-only winter-edition">✦ &nbsp; New Year Edition</span>
       <span class="halloween-badge" aria-hidden="true"><svg class="badge-pumpkin"><use href="#pixel-pumpkin"/></svg>Halloween</span>
     </div>
@@ -79,6 +93,7 @@
     <!-- Left Sidebar -->
     <aside class="sidebar">
       <div class="sidebar-header">
+        <svg class="bella-only bella-crest" aria-hidden="true"><use href="#lohen-crest"/></svg>
         <div class="logo-icon">
           <div class="bucket-container">
             <img src="bucket.png" alt="bucket" class="bucket-img">
@@ -106,6 +121,9 @@
       <nav class="modpack-list">
         <div class="modpack-item active server-active" data-pack="knf">
           <div class="modpack-icon"><span>🛩️</span>
+            <svg class="bella-only pack-symbol" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 18 2-3L2 9l2-1 5 3 8-8q2-2 4 0t0 4l-8 8 3 5-1 2-6-3-3 2zM11 9 4 6l2-2 9 1M15 13l3 7 2-2-1-9"/>
+            </svg>
             <svg class="winter-only" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
               <path fill="#e8c990" d="M8 5h14v2h4v2h2v6h-2v2h-4v2H8v-2H4v-2H2V9h2V7h4z"/>
               <path fill="#f6e3bd" d="M8 5h14v2H8zM4 7h8v2H4z"/>
@@ -127,6 +145,9 @@
 
         <div class="modpack-item" data-pack="pluto">
           <div class="modpack-icon"><span>🪐</span>
+            <svg class="bella-only pack-symbol" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8"/><path d="M4 12C-8 24 33 8 18 7M4 19l.1.1M19 3l.1.1"/>
+            </svg>
             <svg class="winter-only" viewBox="0 0 32 32" aria-hidden="true" shape-rendering="crispEdges">
               <path fill="#8a72d6" d="M11 6h10v2h3v3h2v10h-2v3h-3v2H11v-2H8v-3H6V11h2V8h3z"/>
               <path fill="#b8a7fc" d="M11 6h8v2h3v3h2v6h-2v3h-4v2H8v-3H6v-8h2V8h3z"/>
@@ -165,6 +186,21 @@
         </section>
       </nav>
       <canvas id="winter-village" class="winter-only" width="264" height="84" aria-hidden="true"></canvas>
+      <div class="bella-only dedication">
+        <svg viewBox="0 0 160 65" aria-hidden="true">
+          <g stroke="currentColor" fill="none" opacity=".62">
+            <path d="m12 49 23-18 19 6 10-10 18 2 18-10-12-16 19 14 12-7-7 11 7 8-14 4-10 13 12 7-27-5-18 6-17-2 12-11-3-4m28-8-2 19m-18 6 2-27m55 2 27 10"/>
+          </g>
+          <g fill="#ffdfa0">
+            <path d="m35 25 1.5 4.5L41 31l-4.5 1.5L35 37l-1.5-4.5L29 31l4.5-1.5zM80 41l2 5 5 2-5 2-2 5-2-5-5-2 5-2zM107 10l1.5 5.5L114 17l-5.5 1.5L107 24l-1.5-5.5L100 17l5.5-1.5z"/>
+            <circle cx="12" cy="49" r="1"/><circle cx="54" cy="37" r="1.8"/><circle cx="64" cy="27" r="2.2"/>
+            <circle cx="82" cy="29" r="1.8"/><circle cx="88" cy="3" r="1.4"/><circle cx="119" cy="10" r="1.4"/>
+            <circle cx="119" cy="29" r="1.7"/><circle cx="105" cy="33" r="2.2"/><circle cx="107" cy="53" r="1.5"/>
+            <circle cx="62" cy="54" r="1.8"/><circle cx="45" cy="52" r="1.2"/><circle cx="146" cy="39" r="1.2"/>
+          </g>
+        </svg>
+        <span>Special for Bella</span>
+      </div>
       <div class="sidebar-footer">
         <button id="website-btn" class="footer-btn" title="Visit Website">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
@@ -244,7 +280,7 @@
 
         <div class="launcher-info">
           <span class="info-label off" id="mode-badge">Production</span>
-          <span class="info-version" id="launcher-version-display">Launcher v1.3.1</span>
+          <span class="info-version" id="launcher-version-display">Launcher v1.3.2</span>
           <span class="info-author">by saiko</span>
         </div>
       </footer>
@@ -260,27 +296,35 @@
       </div>
       
       <div class="modal-body">
-        <div class="color-setting">
-          <span id="color-mode-label">Color theme</span>
-          <div class="color-modes" role="radiogroup" aria-labelledby="color-mode-label">
-            <label>
-              <input type="radio" name="color-mode" value="system" checked>
-              <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>System</span>
-            </label>
-            <label>
-              <input type="radio" name="color-mode" value="light">
-              <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>Light</span>
-            </label>
-            <label>
-              <input type="radio" name="color-mode" value="dark">
-              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></svg>Dark</span>
-            </label>
+        <div class="theme-picker" role="radiogroup" aria-labelledby="color-mode-label">
+          <div class="color-setting">
+            <span id="color-mode-label">Color theme</span>
+            <div class="color-modes">
+              <label>
+                <input type="radio" name="color-mode" value="system" checked>
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10"/></svg>System</span>
+              </label>
+              <label>
+                <input type="radio" name="color-mode" value="light">
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg>Light</span>
+              </label>
+              <label>
+                <input type="radio" name="color-mode" value="dark">
+                <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9.5 9.5 0 0 1 10 3a9.5 9.5 0 1 0 11 11Z"/></svg>Dark</span>
+              </label>
+            </div>
           </div>
+          <label class="bella-option">
+            <input type="radio" name="color-mode" value="bella" aria-label="Genshin Impact · Lohen · Special for Bella">
+            <svg aria-hidden="true"><use href="#lohen-crest"/></svg>
+            <span>Genshin Impact<small>Lohen · Special for Bella</small></span>
+          </label>
         </div>
         <div class="form-group row-group winter-only snowfall-row">
           <div>
             <label for="settings-snow">Falling snow</label>
             <span class="form-tip">Keep the lights and decorations when snow is off.</span>
+            <span class="form-tip bella-only">Snowfall over Lohen’s winter sky.</span>
           </div>
           <label class="switch">
             <input type="checkbox" id="settings-snow" checked>
@@ -672,6 +716,7 @@
   <script src="santa.js"></script>
   <script src="winter.js"></script>
   <script src="scene-knf.js"></script>
+  <script src="bella-motion.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

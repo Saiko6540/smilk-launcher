@@ -1,10 +1,10 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('consoleApi', {
-  onWinter: (callback) => {
-    const listener = (_event, enabled) => callback(enabled);
-    ipcRenderer.on('console-winter', listener);
-    return () => ipcRenderer.removeListener('console-winter', listener);
+  onAppearance: (callback) => {
+    const listener = (_event, appearance) => callback(appearance);
+    ipcRenderer.on('console-appearance', listener);
+    return () => ipcRenderer.removeListener('console-appearance', listener);
   },
   onLog: (callback) => {
     const listener = (event, data) => callback(data);

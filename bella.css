@@ -1,0 +1,436 @@
+/* The preview belongs to the same radio group as System, Light and Dark. */
+.bella-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-top: 12px;
+  min-height: 76px;
+  padding: 10px 17px;
+  border: 1px solid #a1c8ed70;
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, #0e1c3b 3%, #16284bf5 36%, #16284b00 63%, transparent 82%, #091831ca),
+    url("lohen-bella.png") 50% 30% / cover;
+  color: #f5faff;
+  cursor: pointer;
+}
+.bella-option svg { width: 42px; height: 42px; }
+.bella-option span { font: bold 19px Georgia, serif; letter-spacing: .3px; }
+.bella-option small { display: block; margin-top: 4px; color: #f2d69e; font: 600 12px 'Segoe UI', sans-serif; }
+.bella-option input {
+  appearance: none;
+  order: 1;
+  margin-left: auto;
+  width: 21px;
+  height: 21px;
+  border: 2px solid #f8e0ae;
+  border-radius: 50%;
+  background: #10203e;
+  cursor: pointer;
+}
+.bella-option input:checked { background: radial-gradient(circle, #a6f5e2 44%, #132543 49%); }
+.bella-option:has(:checked), .bella-option:hover { border-color: #ffdfa0; box-shadow: inset 0 0 0 1px #ffdfa08c; }
+.bella-option:has(:focus-visible) { outline: 2px solid var(--primary); outline-offset: 3px; }
+body:not(.bella) .bella-only { display: none !important; }
+
+/* Lohen · Special for Bella */
+body.bella {
+  color-scheme: dark;
+  /* Resize with the artwork immediately, keeping the game launch fade. */
+  transition-property: opacity, transform;
+  --side: clamp(226px, 24vw, 304px);
+  --gutter: clamp(26px, 4vw, 86px);
+  --primary: #9ae9dd;
+  --primary-rgb: 154, 233, 221;
+  --accent: #95ceff;
+  --accent-rgb: 149, 206, 255;
+  --gold: #f3d59c;
+  --muted: #afc7e2;
+  --line: #b3dbff30;
+  --glow: 0 5px 22px #060f286b;
+  --display: Georgia, 'Times New Roman', serif;
+  font-family: 'Segoe UI', sans-serif;
+  color: #f2f8ff;
+  background: #0b152e;
+  accent-color: var(--primary);
+}
+.bella button, .bella input, .bella textarea { font-family: inherit; }
+.bella :is(button, input, textarea):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.bella .backdrop-glow, .bella .logo-icon, .bella .modpack-icon > span,
+.bella .snowfall-row .form-tip:not(.bella-only) { display: none; }
+.bella-scene {
+  position: absolute;
+  inset: 32px 0 0 var(--side);
+  pointer-events: none;
+  background: radial-gradient(ellipse at top right, #264975, transparent 70%), #08142d;
+}
+#bella-art, #bella-motion {
+  position: absolute;
+  right: 0;
+  width: min(100%, 190vh);
+  height: 100%;
+  object-fit: cover;
+  object-position: 40% 25%;
+  mask-image: linear-gradient(90deg, transparent, black 12%);
+}
+.bella-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #09132ead, #08153083 42%, transparent 56%),
+    linear-gradient(0deg, #081530ce, transparent 25%);
+}
+.bella .window-title-bar { background: #09132b; border-color: #d4bd8936; }
+.bella .title-bar-drag-area, .bella .title-bar-controls button { color: #c4d8ee; }
+.bella-edition { margin-left: 14px; font: 12px var(--display); color: var(--gold); }
+.bella[data-season="halloween"] .halloween-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 12px;
+  color: #ffbd84;
+  font-size: 11px;
+}
+.bella[data-season="new-year"] .snowfall-row { display: flex !important; }
+.bella[data-season="new-year"] #santa-bell { display: grid !important; }
+
+/* Sidebar */
+.bella .sidebar {
+  flex: 0 0 var(--side);
+  min-width: 0;
+  transition-property: background-color, border-color;
+  background:
+    radial-gradient(ellipse 140% 40% at 15% 0%, #203761, transparent),
+    radial-gradient(ellipse 120% 43% at 75% 100%, #1b3556, transparent),
+    #101d38;
+  border-color: #d8bd8154;
+  box-shadow: 5px 0 32px #040a1e57;
+}
+.bella .sidebar-header { gap: 10px; padding: 23px 18px; border-color: var(--line); }
+.bella-crest { width: 44px; height: 44px; filter: drop-shadow(0 0 10px #82ddef52); }
+.bella .brand { flex-direction: row; align-items: baseline; gap: 2px; }
+.bella .brand-main {
+  font: bold 29px var(--display);
+  letter-spacing: 1px;
+  background: none;
+  -webkit-text-fill-color: #f4f9ff;
+}
+.bella #app-version-display { color: var(--muted) !important; }
+.bella .modpack-list { padding: 20px 14px 12px; gap: 10px; }
+.bella .modpack-item {
+  gap: 11px;
+  padding: 14px 10px 14px 14px;
+  border-radius: 10px;
+  border-color: var(--line);
+  background: #24385866;
+}
+.bella .modpack-item:hover { background: #27446b; transform: none; }
+.bella .modpack-item.active {
+  background: linear-gradient(115deg, #2d5269, #213856);
+  border-color: #a4e6d994;
+  box-shadow: inset 3px 0 var(--primary), var(--glow);
+}
+.bella .modpack-item.server-active::after {
+  width: 5px;
+  height: 5px;
+  top: 8px;
+  right: 8px;
+  animation: none;
+  background: var(--primary);
+  box-shadow: 0 0 8px var(--primary);
+}
+.bella .modpack-item .modpack-icon { width: 35px; height: 35px; background: none; transform: none; }
+.pack-symbol {
+  width: 27px;
+  height: 27px;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.35;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.bella .modpack-item.active .pack-symbol { stroke: var(--primary); }
+.bella .modpack-meta { margin-top: 3px; }
+.bella .pack-settings-btn { padding: 6px; }
+.bella .modpack-item .pack-settings-btn:hover { color: var(--primary); }
+.bella .new-year { margin-top: 14px; }
+.bella .new-year h2 { color: var(--gold); font-weight: 600; letter-spacing: 1.6px; }
+body.bella .gift-pack {
+  --box: #92cafa;
+  --ribbon: #d1f6f4;
+  background: #accfff09;
+  border-color: #b3dbff1f;
+  color: #d3e2f5;
+  border-radius: 9px;
+  padding: 9px 17px;
+  min-height: 54px;
+  font-size: 13px;
+  gap: 14px;
+}
+.bella .gift-pack.berry { --box: #a8aeef; --ribbon: #f7db9f; }
+.bella .gift-pack svg { width: 27px; height: 27px; filter: none; }
+.bella .gift-pack span { color: var(--muted); letter-spacing: .3px; }
+.dedication {
+  color: var(--gold);
+  font: italic 19px var(--display);
+  text-align: center;
+  margin: 0 16px 22px;
+}
+.dedication svg { width: 144px; color: #acd9ff; filter: drop-shadow(0 0 5px #a4d4ff94); }
+.dedication span { display: flex; align-items: center; gap: 10px; }
+.dedication span::before, .dedication span::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: linear-gradient(90deg,transparent,#dabe85a1);
+}
+.dedication span::after { transform: scaleX(-1); }
+.bella .sidebar-footer { border-color: var(--line); padding: 16px 14px; gap: 8px; }
+.bella .footer-btn {
+  color: #e0edff;
+  border-color: var(--line);
+  background: #06132944;
+  font-weight: 600;
+  padding-inline: 6px;
+}
+.bella .footer-btn svg { color: var(--primary); }
+.bella .footer-btn:hover { background: #254669; border-color: var(--primary); }
+
+/* Keep the stats in the night sky to the left of the lily. */
+.bella .dashboard { min-width: 0; padding: 0 var(--gutter) clamp(24px, 5vh, 64px); }
+.bella .pack-display {
+  width: clamp(308px, 32vw, 438px);
+  margin: auto 0;
+  padding-bottom: 3vh;
+}
+.bella .pack-header-badges { margin-bottom: 9px; }
+.bella .pack-badge {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--gold);
+  font: 600 11px 'Segoe UI', sans-serif;
+  letter-spacing: 2.5px;
+}
+.bella .pack-badge::before { content: "✦"; font-size: 19px; line-height: 1; }
+.bella .pack-badge::after {
+  content: "";
+  width: 64px;
+  height: 1px;
+  background: linear-gradient(90deg,#ebcc8f94,transparent);
+}
+.bella .pack-title {
+  font: 500 clamp(48px, 5.4vw, 78px)/1.13 var(--display);
+  margin-bottom: 14px;
+  color: #fff9e9;
+  letter-spacing: -1.5px;
+  text-shadow: 0 2px 12px #04091e99;
+}
+:root body.bella .dashboard .pack-description {
+  font-size: clamp(14px, 1.38vw, 17px);
+  font-weight: 400;
+  line-height: 1.55;
+  text-wrap: pretty;
+  color: #d9e8ff;
+  text-shadow: 0 1px 3px #071027, 0 0 8px #071027;
+  max-width: 100%;
+  margin-bottom: clamp(21px, 4vh, 38px);
+}
+.bella .pack-stats {
+  display: grid;
+  grid-template-columns: 46% 54%;
+  gap: 0;
+  border-radius: 12px;
+  background: linear-gradient(125deg, #172c50d9, #101f40ba);
+  border: 1px solid #adcaf447;
+  backdrop-filter: blur(11px);
+  box-shadow: var(--glow);
+}
+body.bella .stat-pill {
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 13px 16px;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  backdrop-filter: none;
+}
+body.bella .stat-pill:nth-child(even) { border-left: 1px solid var(--line); }
+body.bella .stat-pill:nth-child(n+3) { border-top: 1px solid var(--line); }
+body.bella .stat-label { color: var(--primary); font-size: 10px; }
+.bella .stat-value {
+  font-size: 14px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bella .status-dot.online { background: var(--primary); box-shadow: 0 0 9px var(--primary); }
+.bella .status-dot.offline { background: #ff849b; box-shadow: 0 0 9px #ff849ba6; }
+
+/* Launch controls */
+.bella .control-bar {
+  padding: 16px 21px;
+  background: linear-gradient(120deg, #101d3bef, #142846cd);
+  border-color: #f3d59c75;
+  border-radius: 15px;
+  box-shadow: 0 8px 28px #050b22a6, inset 0 1px #ffffff0d;
+  gap: 12px;
+}
+.bella .user-widget { min-width: 0; gap: 12px; }
+.bella .user-avatar {
+  image-rendering: pixelated;
+  background: #243c5e;
+  color: var(--primary);
+  font-family: var(--display);
+  border: 1px solid var(--gold);
+  box-shadow: 0 0 0 3px #071735;
+}
+.bella .username-inline { font: 600 13px 'Segoe UI', sans-serif; border-color: var(--line); }
+.bella .username-inline:focus { border-color: var(--primary); }
+.bella .action-widget { max-width: 355px; min-width: 0; }
+.bella .launcher-info { min-width: 130px; }
+body.bella #mode-badge.off {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--gold);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+body.bella :is(.modpack-meta, .pack-settings-btn, .nickname-label, .info-author, .info-version,
+  .range-labels, .form-tip, #progress-status) { color: var(--muted); }
+.bella .info-author { font-size: 11px; }
+:root body.bella :is(.play-button, .save-btn) {
+  color: #102e40;
+  background: linear-gradient(115deg, #90dfd5, #c5f8e8 52%, #86d9d9);
+  box-shadow: 0 3px 18px #70dad529;
+  border: 1px solid #c0f4eb;
+}
+.bella .play-button {
+  height: 54px;
+  font: bold 17px var(--display);
+  letter-spacing: 2px;
+  border-radius: 9px;
+  outline: 1px solid #2861666b;
+  outline-offset: -5px;
+}
+.bella .play-button::before, .bella .play-button::after {
+  content: "✦";
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #39696f;
+  font-size: 15px;
+}
+.bella .play-button::before { left: 14px; }
+.bella .play-button::after { right: 12px; }
+.bella .play-button:hover { filter: brightness(1.09); }
+.bella .btn-glow { display: none; }
+.bella #download-progress-container { margin-top: 10px; }
+.bella .progress-bar-fill { background: linear-gradient(90deg, var(--accent), var(--primary)) !important; }
+
+/* Launcher and modpack settings, credits, downloads and dialogs */
+.bella .modal-overlay, .bella #credits-modal::backdrop {
+  background: #040d25a6;
+  backdrop-filter: blur(8px);
+}
+.bella .settings-card, .bella #credits-modal .settings-card, .bella #launcher-update-overlay .modal {
+  background: radial-gradient(ellipse at 85% 0, #244166, transparent 53%), #101e39;
+  border: 1px solid #d5bf8d91;
+  border-radius: 16px;
+  box-shadow: 0 20px 80px #030818cc;
+}
+.bella .settings-card { max-height: calc(100vh - 76px); }
+.bella .modal-header, .bella .modal-footer {
+  padding: 18px 24px;
+  border-color: #edce933b;
+  background: #08163063;
+}
+.bella .modal-header h2, .bella #credits-heading, .bella #launcher-update-overlay h2 {
+  color: #fff4da;
+  font: 500 23px var(--display);
+  letter-spacing: .3px;
+}
+.bella .modal-header h2::before { content: "✦"; color: var(--gold); font-size: 16px; margin-right: 12px; }
+.bella .close-btn { color: var(--muted); }
+.bella .close-btn:hover { color: var(--gold); }
+.bella .modal-body { padding: 21px 24px; gap: 18px; }
+.bella .modal-body::-webkit-scrollbar-thumb { background: #aec6ef45; }
+.bella .form-tip, .bella .range-labels { font-size: 12px; }
+.bella .color-modes, .bella .addon-control-card,
+.bella .form-group :is(input[type="text"], textarea) {
+  border-color: var(--line);
+  background: #06122c8f;
+  color: #e5f1ff;
+}
+.bella .color-modes input:checked + span { color: var(--primary); }
+.bella .form-group :is(input[type="text"], textarea):focus { border-color: var(--primary); }
+.bella .secondary-btn { background: #23395a; color: #eaf5ff; border-color: var(--line); }
+.bella .secondary-btn:hover { border-color: var(--primary); }
+.bella .danger-btn:enabled { color: #ffafbd; background: #bb425b2e; border-color: #ff93a54f; }
+.bella .danger-btn:enabled:hover { background: #bb425b61; }
+.bella :is(#java-auto-btn, #crash-upload-btn) { background: var(--primary) !important; }
+.bella #launcher-update-overlay { background: #07122edb !important; }
+.bella #launcher-update-overlay h2, .bella #credits-modal h3 { color: var(--primary) !important; }
+.bella #credits-modal h3 span { color: var(--gold); }
+.bella #credits-modal p { color: #d0e1f8; }
+.bella #pack-settings-modal .modal-body { gap: 8px; }
+.bella #pack-settings-modal .modal-footer { padding-inline: 16px; gap: 8px; }
+.bella #pack-settings-save { padding: 10px 14px; }
+.bella #pack-settings-modal .form-tip, .bella .tab-btn:not(.active),
+.bella :is(#pack-shaders-help-btn, #shaders-help-panel, #shaders-dropzone, #opt-not-installed-message span) {
+  color: var(--muted) !important;
+}
+.bella #shaders-dropzone span { opacity: 1 !important; }
+.bella #shaders-dropzone:is(:hover, .dragover), .bella #pack-shaders-help-btn:hover { color: white !important; }
+.bella .tab-btn:is(.active, :hover) { color: var(--primary) !important; }
+.bella #pack-shaders-builtin-badge {
+  color: var(--primary) !important;
+  background: #9ae9dd14 !important;
+  border-color: #9ae9dd4d !important;
+}
+
+/* Limit portrait magnification on tall windows so both eyes stay in frame. */
+@media (max-aspect-ratio: 4/3) {
+  #bella-art, #bella-motion {
+    max-height: calc((100vw - var(--side)) * 1.13);
+    object-position: 60% top;
+    mask-image: linear-gradient(0deg, transparent, black 19%);
+  }
+  .bella .pack-display { margin-top: min(18vh, 19vw); }
+}
+@media (max-width: 1040px) {
+  body.bella { --gutter: 26px; }
+  .bella .sidebar-header { padding-inline: 14px; gap: 8px; }
+  .bella .brand-main { font-size: 25px; }
+  .bella .bella-crest { width: 38px; }
+  .bella .modpack-item { gap: 7px; padding-inline: 8px; }
+  body.bella .stat-pill { padding-inline: 12px; }
+  .bella .stat-value { font-size: 13px; }
+  .bella .server-status-wrapper { gap: 5px; }
+  .bella #server-status-text { font-size: 12px; }
+  .bella .control-bar { padding-inline: 16px; }
+  .bella .launcher-info { min-width: 110px; }
+  .bella .play-button { font-size: 14px; }
+}
+@media (max-height: 680px) {
+  .bella .sidebar-header { padding-block: 14px; }
+  .bella .modpack-list { padding-block: 12px; gap: 8px; }
+  .bella .modpack-item { padding-block: 11px; }
+  .bella .new-year { gap: 8px; margin-top: 8px; }
+  .bella .dedication { margin-bottom: 12px; }
+  .bella .dedication svg { width: 112px; }
+  .bella .sidebar-footer { padding-block: 12px; }
+  .bella .pack-title { font-size: 48px; }
+  .bella .pack-display { padding-bottom: 0; }
+  .bella #settings-modal .modal-body { gap: 14px; padding-block: 16px; }
+  .bella .range-container { padding-block: 3px; }
+  .bella .bella-option { min-height: 68px; }
+  .bella .control-bar { padding-block: 12px; }
+  .bella .modal-header, .bella .modal-footer { padding-block: 14px; }
+}

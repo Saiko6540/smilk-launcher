@@ -311,11 +311,12 @@ const winterDecor = (() => {
   }
 
   return {
-    configure(enabled, snow) {
+    configure(enabled, snow, showDecorations = true) {
       active = enabled;
       snowfall = snow;
-      document.body.classList.toggle('winter', enabled);
+      document.body.classList.toggle('winter', enabled && showDecorations);
       if (!enabled) return stopFlyby();
+      if (!showDecorations) return;
       if (!fir) {
         fir = buildTree();
         village();
@@ -334,7 +335,7 @@ const winterDecor = (() => {
         lights = buildGarland(width);
         lastFrame = -Infinity;
       }
-      if (lights && (lastFrame === -Infinity || (!reduced.matches && now - lastFrame >= 80))) {
+      if (width && lights && (lastFrame === -Infinity || (!reduced.matches && now - lastFrame >= 80))) {
         twinkle(garland, lights, t, 17);
         twinkle(tree, fir, t, 4);
         lastFrame = now;

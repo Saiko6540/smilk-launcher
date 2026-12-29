@@ -1,6 +1,6 @@
 # smilk launcher 🥛🧊
 
-[![Version](https://img.shields.io/badge/Version-v1.3.1-FF9800?style=for-the-badge&logo=rocket&logoColor=white)](#)
+[![Version](https://img.shields.io/badge/Version-v1.3.2-FF9800?style=for-the-badge&logo=rocket&logoColor=white)](#)
 [![Electron](https://img.shields.io/badge/Electron-v31.7.7-47848F?style=for-the-badge&logo=electron&logoColor=white)](https://electronjs.org/)
 [![NodeJS](https://img.shields.io/badge/Node.js-v20.18-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Minecraft](https://img.shields.io/badge/Minecraft-1.21.1-12821C?style=for-the-badge&logo=minecraft&logoColor=white)](https://minecraft.net/)
@@ -19,17 +19,25 @@ A custom, premium Minecraft launcher built with **Electron**, **Node.js**, and *
 
 The community server currently runs **Create KNF**. Pluto stays available to install and play. Each pack has its own game folder, worlds and settings. Two wrapped gifts preview upcoming packs.
 
-## New in 1.3.1
+## New in 1.3.2
 
 Create KNF is the default profile. Players returning from a retired profile start on it. Previous installations and saves stay on disk.
 
 ### Appearance
 
-Choose **System**, **Light** or **Dark** under **Settings → Color theme**. System is the default and follows device changes while smilk is open. The choice is saved immediately and also applies to the debug console.
+Choose **System**, **Light**, **Dark** or **Genshin Impact · Lohen · Special for Bella** under **Settings → Color theme**. System is the default and follows device changes while smilk is open. The choice is saved immediately and also applies to the debug console.
 
 | Light | Dark |
 | :---: | :---: |
 | ![Create KNF in daylight](screenshots/light.png) | ![Santa's sleigh over Create KNF at night](screenshots/new-year.png) |
+
+The **Lohen** theme uses a local illustration for both Create KNF and Pluto. Lohen blinks and breathes as the ice lily glows. The animation pauses during gameplay and when the launcher is hidden. Enable reduced motion in your operating system to keep the portrait still.
+
+The portrait stays in place all year. Snowfall and the sleigh bell are available during New Year, and a pumpkin appears in the title bar at Halloween.
+
+| Special for Bella | Color theme |
+| :---: | :---: |
+| ![Lohen and the ice lily](screenshots/bella.png) | ![The fourth color theme in Settings](screenshots/bella-settings.png) |
 
 ### Seasonal themes
 
